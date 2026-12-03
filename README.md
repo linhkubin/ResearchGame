@@ -14,7 +14,7 @@ Mở http://localhost:4317. Hoặc nhấp đúp `start.bat`.
 
 ## Cập nhật dữ liệu
 
-Quy trình hằng ngày (`npm run daily`): lấy bảng xếp hạng → lấy game của nhà phát hành đang theo dõi → lấy tin ngành → quét quảng cáo → tạo bản tóm tắt → đăng bản công khai.
+Quy trình hằng ngày (`npm run daily`): lấy bảng xếp hạng → lấy game của nhà phát hành đang theo dõi → lấy tin ngành → quét game mới → quét quảng cáo → lấy thư viện playable → lấy dữ liệu thị trường Trung Quốc → lấy dữ liệu Steam → tạo bản tóm tắt → đăng bản công khai.
 
 - **Task Scheduler**: tác vụ `ChartTracker Daily` chạy lúc 08:30 mỗi ngày (chạy bù khi máy vừa bật nếu lỡ giờ). Log ở `data/daily.log`.
 - **Server dự phòng**: khi server đang chạy, sau 08:30 nếu hôm nay chưa có bản tóm tắt thì tự chạy quy trình. Khoá `data/daily.lock` ngăn hai tiến trình chạy chồng nhau.
@@ -41,6 +41,8 @@ Gỡ tác vụ: `Unregister-ScheduledTask -TaskName "ChartTracker Daily"` (Power
   - Không phải toàn bộ game mới trên store: chỉ game lọt kết quả tìm kiếm của các từ khoá. Thêm từ khoá để mở rộng.
 - **Playable**: thư viện playable ads chơi được ngay, lấy từ API/JSON công khai trên trang showcase của Playable Factory, Playin, Playturbo (Mintegral) và vài link lẻ từ portfolio studio (`PLAYABLES.manual` trong `lib/config.mjs`). Cập nhật cùng quy trình hằng ngày (khoảng 30 giây, link chết bị ẩn). Lọc theo nguồn, loại (game/thương hiệu/ứng dụng), chỉ game đang trong chart, chỉ mới thấy; game có trong chart được gắn hạng tốt nhất và link sang trang game. Bấm ảnh để chơi trong khung điện thoại (xoay dọc/ngang, chơi lại, mở tab mới).
   - Đây là playable studio làm cho khách hoặc bản demo, không phải toàn bộ playable đang chạy trên thị trường. Code ở `lib/playables.mjs`; trang nguồn đổi cấu trúc thì sửa hàm tương ứng.
+- **Trung Quốc**: game thị trường Trung Quốc (mini game WeChat/Douyin, TapTap, App Store Trung Quốc, Tencent 应用宝, Xiaomi), tin ngành tiếng Trung, video gameplay; tên, thể loại và tin dịch sang tiếng Việt. Mã ở `lib/china/` (database riêng `data/china.db`), lấy dữ liệu bằng `npm run china`. Nguồn và giới hạn: `lib/china/README.md`.
+- **Steam**: game trên Steam toàn cầu (cửa hàng Mỹ): bán chạy trong tuần, mới & thịnh hành (ra trong 90 ngày), sắp ra mắt, nhiều người chơi nhất, ba danh sách Puzzle (theo tag Puzzle), trailer xem ngay trên trang, tìm game. Mỗi game có đánh giá, giá, ngày ra, tag, lịch sử thứ hạng 30 ngày. Lấy qua `api.steampowered.com` (không cần key; `store.steampowered.com` bị chặn trên máy này). Mã ở `lib/steam/` (database riêng `data/steam.db`), lấy dữ liệu bằng `npm run steam` (khoảng 30 giây) hoặc nút "Cập nhật Steam". Nguồn và cách xếp hạng: `lib/steam/README.md`.
 
 ## Bản công khai (GitHub Pages)
 
@@ -49,6 +51,7 @@ Web chỉ xem tại **https://linhkubin.github.io/ResearchGame/**, cập nhật 
 - Cuối quy trình hằng ngày, `lib/export.mjs` xuất mọi dữ liệu thành file JSON + icon (WebP 96px) vào `data/site`, rồi force-push lên nhánh `gh-pages` (mỗi lần một commit duy nhất để nhánh không phình).
 - Trên bản công khai, `public/static-api.js` đọc các file JSON thay cho server; các nút cập nhật, theo dõi/bỏ theo dõi, quét quảng cáo bị ẩn. Bảng xếp hạng chỉ có ngày mới nhất; trang game chỉ xuất cho game có trong chart 60 ngày gần nhất (`PUBLISH.gameDays`).
 - Đăng tay: `npm run publish`. Chỉ xuất để xem thử: `npm run export` rồi mở `data/site` bằng một web server tĩnh.
+- Tab Trung Quốc và Steam tự xuất dữ liệu vào `data/site/china`, `data/site/steam` ở bước riêng của chúng (`npm run china-export`, `npm run steam-export` để xuất lại). `exportSite()` chỉ xoá `data/` và `icons/` trong `data/site` nên giữ được hai thư mục này.
 - Tắt đăng tự động: `PUBLISH.enabled = false` trong `lib/config.mjs`.
 - Dữ liệu trên bản công khai ai có link cũng xem được.
 
@@ -63,4 +66,4 @@ Sửa `lib/config.mjs` rồi khởi động lại server: quốc gia, thể lo�
 - Đây là scraper, không phải API chính thức: có thể hỏng khi store đổi giao diện. Khi đó chạy `npm update`.
 - Độ sâu tối đa: Google Play 200 mỗi bảng, App Store 100. Danh sách game của nhà phát hành: Google Play tối đa ~100, App Store tối đa 200.
 - Chỉ có thứ hạng, band lượt cài, số đánh giá và điểm; không có số lượt tải/doanh thu chính xác.
-- Dữ liệu lưu ở `data/charts.db` (SQLite), icon ở `data/icons/`.
+- Dữ liệu lưu ở `data/charts.db` (SQLite), icon ở `data/icons/`; tab Trung Quốc ở `data/china.db`, tab Steam ở `data/steam.db`.

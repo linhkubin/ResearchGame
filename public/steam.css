@@ -1,0 +1,100 @@
+/* Tab "Steam" (public/steam.js). Mọi lớp có tiền tố st- và chỉ áp dụng trong #view-steam; dùng biến màu chung của trang. */
+#view-steam .st-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+#view-steam .st-status { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+#view-steam .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#view-steam .st-small { font-size: 12px; color: var(--muted); }
+#view-steam .st-empty { padding: 24px; text-align: center; color: var(--muted); }
+#view-steam .st-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding: 10px 12px; margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+#view-steam .st-controls label { display: none; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+#view-steam .st-controls label.grow { flex: 1 1 220px; }
+#view-steam .st-controls select, #view-steam .st-controls input[type="search"] { font: inherit; padding: 5px 8px; border: 1px solid var(--border);
+  border-radius: 7px; background: var(--surface-2); color: var(--text); min-width: 140px; }
+#view-steam .st-controls .check span { display: flex; gap: 6px; align-items: center; color: var(--text); font-size: 13px; padding-bottom: 6px; }
+#view-steam[data-st-view="topsellers"] .st-for-board, #view-steam[data-st-view="trending"] .st-for-board,
+#view-steam[data-st-view="upcoming"] .st-for-board, #view-steam[data-st-view="mostplayed"] .st-for-board,
+#view-steam[data-st-view="puzzle"] .st-for-board, #view-steam[data-st-view="puzzle"] .st-for-puzzle,
+#view-steam[data-st-view="videos"] .st-for-videos, #view-steam[data-st-view="search"] .st-for-search { display: flex; }
+
+/* Bảng */
+#view-steam .st-table-wrap { overflow-x: auto; }
+#view-steam .st-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#view-steam .st-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+#view-steam .st-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+#view-steam .st-table tr[data-st-app] { cursor: pointer; }
+#view-steam .st-table tr[data-st-app]:hover { background: var(--surface-2); }
+#view-steam .st-table .num { text-align: right; }
+#view-steam .st-rank { font-weight: 700; font-variant-numeric: tabular-nums; }
+#view-steam .st-nowrap { white-space: nowrap; }
+#view-steam .st-game { display: flex; gap: 10px; align-items: center; min-width: 240px; }
+#view-steam .st-cap { width: 120px; height: 56px; object-fit: cover; border-radius: 5px; flex: none; background: var(--surface-2); }
+#view-steam .st-gtext { display: grid; gap: 2px; min-width: 0; }
+#view-steam .st-tag { display: inline-block; font-size: 11px; padding: 1px 7px; margin: 1px 3px 1px 0; border-radius: 999px; white-space: nowrap;
+  background: var(--surface-2); border: 1px solid var(--border); }
+#view-steam .st-tag.puzzle { background: var(--new-bg); color: var(--new); border-color: transparent; font-weight: 600; }
+#view-steam .st-rev { font-weight: 700; padding: 1px 6px; border-radius: 5px; }
+#view-steam .st-rev.good { background: var(--up-bg); color: var(--up); }
+#view-steam .st-rev.mixed { background: var(--surface-2); color: var(--text); }
+#view-steam .st-rev.bad { background: var(--down-bg); color: var(--down); }
+#view-steam .st-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+#view-steam .st-badge.up { background: var(--up-bg); color: var(--up); }
+#view-steam .st-badge.down { background: var(--down-bg); color: var(--down); }
+#view-steam .st-badge.new, #view-steam .st-badge.fresh { background: var(--new-bg); color: var(--new); }
+#view-steam .st-badge.soon { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+#view-steam .st-badge.sale { background: var(--up-bg); color: var(--up); }
+#view-steam .st-playbtn { padding: 2px 8px; font-size: 12px; margin-left: 4px; }
+
+/* Video gameplay */
+#view-steam .st-vgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+#view-steam .st-vcard { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); cursor: pointer; min-width: 0; }
+#view-steam .st-vcard:hover { border-color: var(--accent); }
+#view-steam .st-vmedia { position: relative; aspect-ratio: 16 / 9; background: #000; }
+#view-steam .st-vmedia img, #view-steam .st-vmedia video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#view-steam .st-vplay { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); pointer-events: none; }
+#view-steam .st-vmedia video + .st-vplay, #view-steam .st-vmedia:has(video) .st-vplay { display: none; }
+#view-steam .st-vcount { position: absolute; right: 6px; bottom: 6px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; color: #fff; background: rgba(0, 0, 0, .65); }
+#view-steam .st-vcap { padding: 8px 10px 10px; display: grid; gap: 4px; min-width: 0; }
+#view-steam .st-vcap b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-steam .st-linkbtn { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+#view-steam .st-linkbtn:hover { text-decoration: underline; }
+
+/* Tìm game */
+#view-steam .st-sgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+#view-steam .st-item { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; }
+#view-steam .st-item:hover { border-color: var(--accent); }
+
+/* Cửa sổ chi tiết và trình phát */
+#view-steam .st-dialog { width: min(900px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
+#view-steam .st-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+#view-steam .st-dhead { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+#view-steam .st-dhead > div { flex: 1; min-width: 0; }
+#view-steam .st-dhead h2 { margin: 0; font-size: 18px; }
+#view-steam .st-dheader { width: 230px; max-width: 40%; border-radius: 8px; }
+/* minmax(0, 1fr): hàng ảnh chụp (cuộn ngang) không được nới rộng cột ra quá khung cửa sổ */
+#view-steam .st-dbody { padding: 14px 16px 18px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+#view-steam .st-dbody h3 { margin: 0 0 8px; font-size: 14px; }
+#view-steam .st-dbody p { margin: 0; }
+#view-steam .st-kv { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+#view-steam .st-kv div { display: grid; font-size: 12px; color: var(--muted); }
+#view-steam .st-kv b { font-size: 15px; color: var(--text); }
+#view-steam .st-tlist { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 14px; }
+#view-steam .st-dbody .st-tlist { padding: 0; }
+#view-steam .st-tthumb { width: 184px; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-2); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#view-steam .st-tthumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+#view-steam .st-tthumb span { display: block; padding: 4px 6px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-steam .st-shots { display: flex; gap: 8px; overflow-x: auto; }
+#view-steam .st-shots img { height: 120px; border-radius: 6px; display: block; }
+#view-steam .st-hist { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+#view-steam .st-hcard { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+#view-steam .st-hcard svg { width: 100%; height: 40px; display: block; margin-top: 4px; }
+#view-steam .st-links { display: flex; flex-wrap: wrap; gap: 8px; }
+#view-steam .st-links a { display: grid; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text); }
+#view-steam .st-links small { color: var(--muted); }
+#view-steam .st-player { width: min(1000px, calc(100vw - 24px)); }
+#view-steam .st-video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; }
+
+@media (max-width: 640px) {
+  #view-steam .st-cap { width: 80px; height: 37px; }
+  #view-steam .st-game { min-width: 180px; }
+  #view-steam .st-dheader { display: none; }
+}

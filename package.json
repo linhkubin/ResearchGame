@@ -9,7 +9,9 @@
     "export": "node publish.mjs --no-push",
     "publish": "node publish.mjs",
     "china": "node china-daily.mjs",
-    "china-export": "node china-export.mjs"
+    "china-export": "node china-export.mjs",
+    "steam": "node steam-daily.mjs",
+    "steam-export": "node steam-export.mjs"
   },
   "keywords": [],
   "author": "",

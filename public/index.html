@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chart Tracker</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="steam.css">
 </head>
 <body>
   <header class="top">
@@ -36,6 +37,7 @@
     <a class="tab" href="#/ads" data-tab="ads">Quảng cáo</a>
     <a class="tab" href="#/playables" data-tab="playables">Playable</a>
     <a class="tab" href="#/china" data-tab="china">Trung Quốc</a>
+    <a class="tab" href="#/steam" data-tab="steam">Steam</a>
   </nav>
 
   <section class="controls" id="controls">
@@ -313,6 +315,8 @@
       <div id="cn-main"></div>
       <dialog id="cn-detail"></dialog>
     </section>
+    <!-- Tab "Steam": public/steam.js tự dựng giao diện trong section này -->
+    <section id="view-steam" class="view" hidden></section>
     <section id="view-game" class="view" hidden></section>
     <section id="view-publisher" class="view" hidden></section>
   </main>

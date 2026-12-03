@@ -71,10 +71,12 @@ a { color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
 .btn:disabled { opacity: .55; cursor: default; }
 
-.tabs { display: flex; gap: 4px; padding: 12px 20px 0; }
+/* Nhiều tab: một dòng, cuộn ngang khi màn hình hẹp (không tràn trang, không gãy chữ) */
+.tabs { display: flex; gap: 4px; padding: 12px 20px 0; overflow-x: auto; scrollbar-width: thin; }
 .tab {
   text-decoration: none; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600;
   padding: 8px 14px; border-radius: 8px 8px 0 0; cursor: pointer; border-bottom: 2px solid transparent;
+  white-space: nowrap; flex: none;
 }
 .tab.active { color: var(--text); border-bottom-color: var(--accent); }
 

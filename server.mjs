@@ -19,6 +19,7 @@ import { listAds, runAdsFetch, adsStatus, scanOne, unfollowGame, gameKeyForApp }
 import { listPlayables, runPlayablesFetch, playablesStatus } from "./lib/playables.mjs";
 import { listNewGames, runNewGamesFetch, newGamesStatus } from "./lib/newgames.mjs";
 import { chinaRoutes } from "./lib/china/routes.mjs";
+import { steamRoutes } from "./lib/steam/routes.mjs";
 
 const PUBLIC = join(import.meta.dirname, "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json",
@@ -50,6 +51,8 @@ const startNewsFetch = () => runNewsFetch().catch((e) => console.error("[news] l
 const routes = {
   // Tab "Trung Quốc": /api/china/…
   ...chinaRoutes,
+  // Tab "Steam": /api/steam/…
+  ...steamRoutes,
   "GET /api/meta": () => ({
     stores: STORES, countries: COUNTRIES, categories: CATEGORIES, collections: COLLECTIONS,
     latest: latestDate(), lastRun: lastRun(), dailyTime: DAILY_TIME, digestCountries: DIGEST_COUNTRIES,

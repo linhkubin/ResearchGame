@@ -1055,7 +1055,7 @@ async function runGlobalSearch() {
 
 // ================= trạng thái cập nhật =================
 let wasRunning = false;
-const STEP_LABEL = { charts: "bảng xếp hạng", publishers: "nhà phát hành", news: "tin ngành", ads: "quảng cáo", playables: "thư viện playable", newgames: "game mới", digest: "tóm tắt", publish: "bản công khai", china: "thị trường Trung Quốc" };
+const STEP_LABEL = { charts: "bảng xếp hạng", publishers: "nhà phát hành", news: "tin ngành", ads: "quảng cáo", playables: "thư viện playable", newgames: "game mới", digest: "tóm tắt", publish: "bản công khai", china: "thị trường Trung Quốc", steam: "Steam" };
 
 async function pollStatus() {
   let s;
@@ -1082,7 +1082,7 @@ async function pollStatus() {
 }
 
 // ================= điều hướng =================
-const TAB_VIEWS = ["overview", "digest", "chart", "publishers", "news", "newgames", "ads", "playables", "china"];
+const TAB_VIEWS = ["overview", "digest", "chart", "publishers", "news", "newgames", "ads", "playables", "china", "steam"];
 
 // Tab "Trung Quốc": public/china.js (nạp khi mở tab lần đầu); tab phụ theo đường dẫn #/china/<tab>
 async function loadChina(sub) {
@@ -1091,12 +1091,25 @@ async function loadChina(sub) {
   return showChina(sub);
 }
 
+// Tab "Steam": public/steam.js (nạp khi mở tab lần đầu); tab phụ theo đường dẫn #/steam/<tab>. Không liên quan tab Trung Quốc.
+async function loadSteam(sub) {
+  setNotice(null);
+  const { showSteam } = await import("./steam.js");
+  return showSteam(sub);
+}
+
 function show(v) {
   view = v;
   document.body.dataset.view = v;
   document.querySelectorAll(".view").forEach((el) => { el.hidden = el.id !== `view-${v}`; });
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === v
     || (v === "game" && false) || (v === "publisher" && t.dataset.tab === "publishers")));
+  // Thanh tab cuộn ngang trên màn hình hẹp: kéo tab đang mở vào tầm nhìn (chỉ cuộn thanh tab, không cuộn trang)
+  const bar = document.querySelector(".tabs"), act = bar?.querySelector(".tab.active");
+  if (act) {
+    const r = act.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    if (r.left < b.left || r.right > b.right) bar.scrollLeft += r.left - b.left - 16;
+  }
 }
 
 function route() {
@@ -1117,6 +1130,7 @@ function route() {
   if (v === "playables") return loadPlayables();
   if (v === "newgames") { ngTab = a === "puzzle" ? "puzzle" : "all"; return loadNewGames(); }
   if (v === "china") return loadChina(a);
+  if (v === "steam") return loadSteam(a);
 }
 
 async function init() {
