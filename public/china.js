@@ -486,7 +486,7 @@ function openPlayer(id) {
         allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="no-referrer" title="Trình phát Bilibili"></iframe></div>`
     : `<div class="cn-player-anim"><img referrerpolicy="no-referrer" src="${esc(v.anim || v.cover)}" alt=""></div>
        <p class="cn-small">Ảnh động vài giây trích từ ${esc((VKIND[v.kind] ?? "video").toLowerCase())} của nhà phát hành${v.duration ? ` (video dài ${fmtDur(v.duration)})` : ""}.
-       TapTap không cho phát video từ trang khác, bấm "Xem trên TapTap" để xem đủ.</p>`;
+       TapTap không cho phát video từ trang khác: bấm "Xem trên TapTap" để mở trang game, video ở đầu trang.</p>`;
   dlg.innerHTML = `
     <div class="cn-player-head">
       <div><b>${esc(g.title)}</b>${g.titleVi ? ` <span class="cn-small">${esc(g.titleVi)}</span>` : ""}
