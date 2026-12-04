@@ -36,6 +36,7 @@ Quy trình 08:30 của Chart Tracker tự chạy `steam-daily.mjs` ở bước "
 ## Tab phụ
 
 - **Bán chạy, Mới & thịnh hành, Sắp ra mắt, Nhiều người chơi**: bảng theo ngày, so với lần lấy trước (lên / xuống hạng, mới vào), lọc theo tag, "chỉ game mới ra" (ra trong 30 ngày).
+- **Game tiềm năng** (`lib/steam/potential.mjs`, cấu hình `POTENTIAL` trong `lib/steam/config.mjs`): game ra trong 90 ngày đang có trên các bảng; điểm 0–100 = 35% số đánh giá mỗi ngày kể từ khi phát hành (gần với tốc độ bán) + 20% % đánh giá tích cực (từ 20 đánh giá) + 15% số bảng có mặt + 15% mới vào / tăng hạng bán chạy tuần (Steam trả số tuần trên bảng và hạng tuần trước) + 15% độ mới. Chế độ "Sắp ra mắt" xếp game chưa ra theo hạng bảng Sắp ra mắt. "Chỉ game puzzle" ở đây chặt hơn: tag Puzzle phải nằm trong 6 tag đầu. Bảng `app_stats` (12/2026) bắt đầu lưu số đánh giá theo ngày để sau này tính mức tăng thật.
 - **Puzzle**: ba danh sách theo tag Puzzle.
 - **Video gameplay**: trailer chính thức của game trên các bảng (puzzle trước), rê chuột để xem đoạn ngắn, bấm để xem cả trailer ngay trên trang.
 - **Tìm game**: mọi game từng lên bảng.

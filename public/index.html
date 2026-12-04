@@ -30,25 +30,24 @@
   <nav class="tabs">
     <a class="tab" href="#/overview" data-tab="overview">Tổng quan</a>
     <a class="tab" href="#/digest" data-tab="digest">Tóm tắt</a>
-    <a class="tab" href="#/chart" data-tab="chart">Bảng xếp hạng</a>
-    <a class="tab" href="#/publishers" data-tab="publishers">Nhà phát hành</a>
-    <a class="tab" href="#/news" data-tab="news">Tin ngành</a>
-    <a class="tab" href="#/newgames" data-tab="newgames">Game mới</a>
-    <a class="tab" href="#/ads" data-tab="ads">Quảng cáo</a>
-    <a class="tab" href="#/playables" data-tab="playables">Playable</a>
+    <a class="tab" href="#/android" data-tab="android">Android</a>
+    <a class="tab" href="#/ios" data-tab="ios">iOS</a>
     <a class="tab" href="#/china" data-tab="china">Trung Quốc</a>
     <a class="tab" href="#/steam" data-tab="steam">Steam</a>
   </nav>
+  <!-- Tab phụ của Tổng quan (Tổng quan · Nhà phát hành · Tin ngành) và Android / iOS (app.js điền) -->
+  <nav class="subnav" id="subnav" aria-label="Tab phụ" hidden></nav>
 
   <section class="controls" id="controls">
-    <span class="for-overview for-chart"><label>Quốc gia <select id="country"></select></label></span>
+    <span class="for-overview for-chart for-newgames for-potential for-puzzle"><label>Quốc gia <select id="country"></select></label></span>
     <span class="for-overview for-chart"><label>So với <select id="compare">
       <option value="1">1 ngày trước</option>
       <option value="3">3 ngày trước</option>
       <option value="7">7 ngày trước</option>
       <option value="30">30 ngày trước</option>
     </select></label></span>
-    <span class="for-chart"><label>Store <select id="store"></select></label></span>
+    <!-- Store do tab Android / iOS quyết định -->
+    <span hidden><select id="store" aria-hidden="true"></select></span>
     <span class="for-chart"><label>Thể loại <select id="category"></select></label></span>
     <span class="for-chart"><label>Bảng <select id="collection"></select></label></span>
     <span class="for-chart"><label>Ngày <select id="date"></select></label></span>
@@ -72,32 +71,6 @@
     <span class="for-news grow"><input id="news-q" type="search" placeholder="Tìm trong tin…"></span>
     <span class="for-news"><button id="news-refresh" class="btn">Làm mới tin</button></span>
 
-    <span class="for-ads"><label>Sắp xếp <select id="ads-sort">
-      <option value="score">Điểm tổng hợp</option>
-      <option value="days">Số ngày chạy</option>
-      <option value="impressions">Thứ tự hiển thị (Meta, Google)</option>
-      <option value="variants">Số bản nhân / số nước</option>
-      <option value="newest">Mới nhất</option>
-    </select></label></span>
-    <span class="for-ads"><label>Nguồn <select id="ads-source"><option value="">Tất cả</option></select></label></span>
-    <span class="for-ads"><label>Game <select id="ads-game"><option value="">Tất cả game</option></select></label></span>
-    <span class="for-ads"><label>Định dạng <select id="ads-format"><option value="">Tất cả</option></select></label></span>
-    <span class="for-ads"><label>Chạy ít nhất <select id="ads-min-days">
-      <option value="0">bất kỳ</option>
-      <option value="7">7 ngày</option>
-      <option value="30">30 ngày</option>
-      <option value="60">60 ngày</option>
-    </select></label></span>
-    <span class="for-ads check"><label><input type="checkbox" id="ads-new"> Chỉ quảng cáo mới</label></span>
-    <span class="for-ads check"><label><input type="checkbox" id="ads-active"> Chỉ đang chạy</label></span>
-    <span class="for-ads grow"><input id="ads-q" type="search" placeholder="Tìm trong tiêu đề / nội dung…"></span>
-    <span class="for-ads"><button id="ads-refresh" class="btn">Quét lại</button></span>
-
-    <span class="for-newgames"><label>Store <select id="ng-store">
-      <option value="">Cả hai</option>
-      <option value="gplay">Google Play</option>
-      <option value="ios">App Store</option>
-    </select></label></span>
     <span class="for-newgames"><label>Phát hành trong <select id="ng-days">
       <option value="7">7 ngày</option>
       <option value="14">14 ngày</option>
@@ -146,23 +119,27 @@
     <span class="for-newgames"><button id="ng-reset" class="btn">Xoá bộ lọc</button></span>
     <span class="for-newgames"><button id="ng-refresh" class="btn">Quét lại</button></span>
 
-    <span class="for-playables"><label>Sắp xếp <select id="pl-sort">
-      <option value="chart">Game đang trong chart trước</option>
-      <option value="new">Mới thấy</option>
-      <option value="name">Tên A-Z</option>
-      <option value="source">Nguồn</option>
+
+    <span class="for-potential"><label>Hiện <select id="pt-type">
+      <option value="">Mọi game tiềm năng</option>
+      <option value="release">Mới phát hành</option>
+      <option value="entry">Mới lên bảng</option>
+      <option value="climb">Tăng hạng mạnh</option>
     </select></label></span>
-    <span class="for-playables"><label>Nguồn <select id="pl-source"><option value="">Tất cả</option></select></label></span>
-    <span class="for-playables"><label>Loại <select id="pl-type">
-      <option value="game">Game</option>
-      <option value="">Tất cả</option>
-      <option value="brand">Thương hiệu</option>
-      <option value="app">Ứng dụng</option>
+    <span class="for-potential"><label>Sắp xếp <select id="pt-sort">
+      <option value="potential">Điểm tiềm năng</option>
+      <option value="climb">Tăng hạng nhiều nhất</option>
+      <option value="rank">Hạng hiện tại</option>
+      <option value="newest">Mới phát hành / mới lên bảng</option>
     </select></label></span>
-    <span class="for-playables check"><label><input type="checkbox" id="pl-chart"> Chỉ game đang trong chart</label></span>
-    <span class="for-playables check"><label><input type="checkbox" id="pl-new"> Chỉ mới thấy</label></span>
-    <span class="for-playables grow"><input id="pl-q" type="search" placeholder="Tìm tên game / thể loại…"></span>
-    <span class="for-playables"><button id="pl-refresh" class="btn">Lấy lại</button></span>
+    <span class="for-potential grow"><input id="pt-q" type="search" placeholder="Tìm tên game / nhà phát hành…"></span>
+
+    <span class="for-puzzle"><label>Xem <select id="pz-mode">
+      <option value="chart">Puzzle trên bảng xếp hạng</option>
+      <option value="new">Puzzle mới phát hành</option>
+    </select></label></span>
+    <span class="for-puzzle"><label>Sắp xếp <select id="pz-sort"></select></label></span>
+    <span class="for-puzzle grow"><input id="pz-q" type="search" placeholder="Tìm tên game / nhà phát hành…"></span>
   </section>
 
   <!-- Thanh lọc game puzzle dùng chung cho các tab danh sách game (public/puzzle.js) -->
@@ -214,13 +191,7 @@
       <p class="hint" id="news-meta"></p>
       <div id="news-list" class="news-list"></div>
     </section>
-    <section id="view-ads" class="view" hidden>
-      <p class="hint" id="ads-meta"></p>
-      <div id="ads-list" class="ad-grid"></div>
-    </section>
     <section id="view-newgames" class="view" hidden>
-      <nav class="subtabs" id="ng-tabs" aria-label="Tab phụ của Game mới"></nav>
-      <div id="ng-puzzle" class="panel" hidden></div>
       <p class="hint" id="ng-meta"></p>
       <div id="ng-trends" class="panel" hidden></div>
       <div class="panel flush"><div class="table-wrap"><table>
@@ -229,9 +200,21 @@
         <tbody id="ng-body"></tbody>
       </table></div></div>
     </section>
-    <section id="view-playables" class="view" hidden>
-      <p class="hint" id="pl-meta"></p>
-      <div id="pl-list" class="pl-grid"></div>
+    <section id="view-potential" class="view" hidden>
+      <p class="hint" id="pt-meta"></p>
+      <div class="panel flush"><div class="table-wrap"><table>
+        <thead><tr><th class="num">#</th><th>Game · vì sao tiềm năng</th><th>Điểm</th><th class="hide-sm">Có mặt ở</th><th class="hide-sm">Phát hành</th></tr></thead>
+        <tbody id="pt-body"></tbody>
+      </table></div></div>
+      <section class="panel" id="pt-rising"></section>
+    </section>
+    <section id="view-puzzle" class="view" hidden>
+      <div class="panel" id="pz-cards"></div>
+      <p class="hint" id="pz-meta"></p>
+      <div class="panel flush"><div class="table-wrap"><table>
+        <thead id="pz-head"></thead>
+        <tbody id="pz-body"></tbody>
+      </table></div></div>
     </section>
     <!-- Tab "Trung Quốc": public/china.js vẽ vào đây; tab phụ theo đường dẫn #/china/<tab> -->
     <section id="view-china" class="view" hidden>
@@ -243,6 +226,7 @@
       <nav class="subtabs" id="cn-tabs" aria-label="Tab phụ của Trung Quốc">
         <a class="subtab" href="#/china/aggregate" data-cn-tab="aggregate">Bảng tổng hợp</a>
         <a class="subtab" href="#/china/newgames" data-cn-tab="newgames">Game mới</a>
+        <a class="subtab" href="#/china/potential" data-cn-tab="potential">Game tiềm năng</a>
         <a class="subtab" href="#/china/puzzle" data-cn-tab="puzzle">Puzzle</a>
         <a class="subtab" href="#/china/gameplay" data-cn-tab="gameplay">Video gameplay</a>
         <a class="subtab" href="#/china/bilibili" data-cn-tab="bilibili">Video Bilibili</a>
@@ -255,7 +239,7 @@
       <div class="cn-controls">
         <label class="cn-for-overview cn-for-chart cn-for-tags">Nguồn <select id="cn-source"></select></label>
         <label class="cn-for-chart">Bảng <select id="cn-board"></select></label>
-        <label class="cn-for-aggregate cn-for-newgames cn-for-puzzle cn-for-gameplay">Kênh <select id="cn-kind"><option value="">Tất cả</option><option value="app">App (store)</option><option value="mini">Mini game</option></select></label>
+        <label class="cn-for-aggregate cn-for-newgames cn-for-potential cn-for-puzzle cn-for-gameplay">Kênh <select id="cn-kind"><option value="">Tất cả</option><option value="app">App (store)</option><option value="mini">Mini game</option></select></label>
         <label class="cn-for-newgames">Loại <select id="cn-newtype">
           <option value="">Tất cả game mới</option>
           <option value="released">Mới phát hành</option>
@@ -266,7 +250,11 @@
         <label class="cn-for-newgames">Trong <select id="cn-newdays">
           <option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30" selected>30 ngày</option><option value="60">60 ngày</option>
         </select></label>
-        <label class="cn-for-aggregate cn-for-chart cn-for-newgames">Thể loại <select id="cn-genre"></select></label>
+        <label class="cn-for-aggregate cn-for-chart cn-for-newgames cn-for-potential">Thể loại <select id="cn-genre"></select></label>
+        <label class="cn-for-potential">Sắp xếp <select id="cn-pt-sort">
+          <option value="">Điểm tiềm năng</option><option value="gain">Tăng điểm nhiều nhất</option>
+          <option value="newest">Mới phát hành / lên bảng</option><option value="hype">Theo dõi + đặt trước (TapTap)</option>
+        </select></label>
         <label class="cn-for-newgames">Sắp xếp <select id="cn-ng-sort">
           <option value="">Mới phát hành trước</option><option value="rank">Hạng tốt nhất</option><option value="follow">Theo dõi + đặt trước (TapTap)</option>
         </select></label>
@@ -306,7 +294,7 @@
         <label class="cn-for-bilibili">Khu <select id="cn-vcat"></select></label>
         <label class="cn-for-bilibili">Tìm thấy qua <select id="cn-vfound"></select></label>
         <label class="cn-for-news">Nguồn tin <select id="cn-news-source"></select></label>
-        <label class="grow cn-for-chart cn-for-aggregate cn-for-newgames cn-for-puzzle cn-for-gameplay cn-for-bilibili cn-for-news cn-for-search">Lọc
+        <label class="grow cn-for-chart cn-for-aggregate cn-for-newgames cn-for-potential cn-for-puzzle cn-for-gameplay cn-for-bilibili cn-for-news cn-for-search">Lọc
           <input id="cn-q" type="search" placeholder="Tên game (Trung hoặc Việt), nhà phát triển, thể loại…">
         </label>
         <label class="check cn-for-chart cn-for-aggregate cn-for-puzzle"><span><input id="cn-only-new" type="checkbox"> Chỉ game mới</span></label>
@@ -320,19 +308,6 @@
     <section id="view-game" class="view" hidden></section>
     <section id="view-publisher" class="view" hidden></section>
   </main>
-
-  <div id="pl-modal" class="pl-modal" hidden>
-    <div class="pl-dialog" role="dialog" aria-modal="true" aria-labelledby="pl-modal-title">
-      <div class="pl-modal-head">
-        <div class="grow"><strong id="pl-modal-title"></strong><div class="muted" id="pl-modal-sub"></div></div>
-        <button class="btn" data-pl="rotate" title="Xoay dọc/ngang">⟲ Xoay</button>
-        <button class="btn" data-pl="reload" title="Chơi lại từ đầu">↻ Chơi lại</button>
-        <a class="btn" id="pl-modal-open" target="_blank" rel="noopener">↗ Tab mới</a>
-        <button class="btn" data-pl="close" aria-label="Đóng">✕</button>
-      </div>
-      <div class="pl-stage"><div class="pl-phone" id="pl-phone"></div></div>
-    </div>
-  </div>
 
   <script src="app.js" type="module"></script>
 </body>

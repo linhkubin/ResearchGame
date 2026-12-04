@@ -14,7 +14,8 @@
 #view-steam[data-st-view="topsellers"] .st-for-board, #view-steam[data-st-view="trending"] .st-for-board,
 #view-steam[data-st-view="upcoming"] .st-for-board, #view-steam[data-st-view="mostplayed"] .st-for-board,
 #view-steam[data-st-view="puzzle"] .st-for-board, #view-steam[data-st-view="puzzle"] .st-for-puzzle,
-#view-steam[data-st-view="videos"] .st-for-videos, #view-steam[data-st-view="search"] .st-for-search { display: flex; }
+#view-steam[data-st-view="videos"] .st-for-videos, #view-steam[data-st-view="search"] .st-for-search,
+#view-steam[data-st-view="potential"] .st-for-potential { display: flex; }
 
 /* Bảng */
 #view-steam .st-table-wrap { overflow-x: auto; }
@@ -98,3 +99,11 @@
   #view-steam .st-game { min-width: 180px; }
   #view-steam .st-dheader { display: none; }
 }
+
+/* Tab phụ Game tiềm năng */
+#view-steam .st-why { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+#view-steam .st-why .st-badge { white-space: nowrap; }
+#view-steam .st-nowrap { white-space: nowrap; }
+#view-steam .st-ptbar { width: 70px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; display: inline-block; vertical-align: middle; }
+#view-steam .st-ptbar i { display: block; height: 100%; background: var(--accent); }
+#view-steam .st-why .st-badge:not(.up):not(.new):not(.soon):not(.down) { background: var(--surface-2); color: var(--text); font-weight: 600; }

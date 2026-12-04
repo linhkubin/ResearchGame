@@ -22,6 +22,7 @@ const staticSteam = {
   status: () => load("status.json"),
   board: async (p) => (await load(`board/${encodeURIComponent(p.board)}.json`)) ?? { date: null, rows: [] },
   videos: async () => (await load("videos.json")) ?? { items: [] },
+  potential: async () => (await load("potential.json")) ?? { date: null, items: [], upcoming: [], rules: {} },
   game: async (p) => (await load(`game/${Number(p.appid)}.json`)) ?? { notFound: true },
   search: async (p) => {
     const needle = lc(p.q).trim();
@@ -36,6 +37,7 @@ const api = (path, params = {}) => (STATIC ? (staticSteam[path] ?? (async () => 
 const TABS = [
   { key: "topsellers", name: "Bán chạy", board: "topsellers", hint: "Top bán chạy trong tuần trên Steam (doanh thu, cửa hàng Mỹ), như Steam Charts nhưng chỉ tính game (bỏ Steam Deck, phần mềm)." },
   { key: "trending", name: "Mới & thịnh hành", board: "trending", hint: "Game ra trong 90 ngày đang thịnh hành trên cửa hàng Steam." },
+  { key: "potential", name: "Game tiềm năng", board: null },
   { key: "upcoming", name: "Sắp ra mắt", board: "upcoming", hint: "Game sắp ra được chú ý nhất (cửa hàng Steam xếp theo độ phổ biến, gần với lượng wishlist)." },
   { key: "mostplayed", name: "Nhiều người chơi", board: "mostplayed", hint: "Xếp theo số người chơi cùng lúc cao nhất trong ngày (Steam Charts), chỉ tính game (bỏ phần mềm như Wallpaper Engine)." },
   { key: "puzzle", name: "Puzzle", board: null, hint: "Game gắn tag Puzzle trên Steam (tag do người chơi gắn, nên có cả game kinh dị / phiêu lưu có giải đố)." },
@@ -45,7 +47,7 @@ const TABS = [
 const PUZZLE_LISTS = [
   { key: "puzzle-new", name: "Mới & thịnh hành" }, { key: "puzzle-top", name: "Bán chạy" }, { key: "puzzle-upcoming", name: "Sắp ra mắt" },
 ];
-const state = { view: "topsellers", puzzleList: "puzzle-new", date: "", q: "", tag: "", onlyFresh: false, vPuzzle: true, vBoard: "",
+const state = { view: "topsellers", ptMode: "released", ptPuzzle: false, puzzleList: "puzzle-new", date: "", q: "", tag: "", onlyFresh: false, vPuzzle: true, vBoard: "",
   sort: localStorage.getItem("st-sort") || "" };
 
 // ---------- sắp xếp (bảng xếp hạng và video) ----------
@@ -86,10 +88,14 @@ function buildShell() {
       <label class="st-for-board">Ngày <select id="st-date"></select></label>
       <label class="st-for-board">Tag <select id="st-tag"></select></label>
       <label class="st-for-videos">Danh sách <select id="st-vboard"></select></label>
-      <label class="st-for-board st-for-videos">Sắp xếp <select id="st-sort">${SORTS.map((o) => `<option value="${o.key}">${o.name}</option>`).join("")}</select></label>
-      <label class="grow st-for-board st-for-videos st-for-search">Lọc <input id="st-q" type="search" placeholder="Tên game, nhà phát triển, tag…"></label>
+      <label class="st-for-potential">Hiện <select id="st-ptmode">
+        <option value="released">Game đã ra (90 ngày)</option><option value="upcoming">Game sắp ra mắt</option>
+      </select></label>
+      <label class="st-for-board st-for-videos st-for-potential">Sắp xếp <select id="st-sort">${SORTS.map((o) => `<option value="${o.key}">${o.name}</option>`).join("")}</select></label>
+      <label class="grow st-for-board st-for-videos st-for-potential st-for-search">Lọc <input id="st-q" type="search" placeholder="Tên game, nhà phát triển, tag…"></label>
       <label class="check st-for-board"><span><input id="st-fresh" type="checkbox"> Chỉ game mới ra</span></label>
       <label class="check st-for-videos"><span><input id="st-vpuzzle" type="checkbox" checked> Chỉ game puzzle</span></label>
+      <label class="check st-for-potential"><span><input id="st-ptpuzzle" type="checkbox"> Chỉ game puzzle</span></label>
     </div>
     <div id="st-main"></div>
     <dialog id="st-detail" class="st-dialog"></dialog>
@@ -98,6 +104,8 @@ function buildShell() {
   $("#st-date").onchange = (e) => { state.date = e.target.value; render(); };
   $("#st-tag").onchange = (e) => { state.tag = e.target.value; render(); };
   $("#st-vboard").onchange = (e) => { state.vBoard = e.target.value; render(); };
+  $("#st-ptmode").onchange = (e) => { state.ptMode = e.target.value; render(); };
+  $("#st-ptpuzzle").onchange = (e) => { state.ptPuzzle = e.target.checked; render(); };
   $("#st-sort").value = SORTS.some((o) => o.key === state.sort) ? state.sort : "";
   $("#st-sort").onchange = (e) => { state.sort = e.target.value; localStorage.setItem("st-sort", state.sort); render(); };
   $("#st-fresh").onchange = (e) => { state.onlyFresh = e.target.checked; render(); };
@@ -186,6 +194,45 @@ async function renderBoard(main, seq, key) {
         <td class="num st-rank">${r.rank}</td><td>${deltaHtml(r)}</td><td>${gameCell(r)}</td><td>${tagsHtml(r)}</td>
         <td>${reviewHtml(r)}</td><td class="st-nowrap">${releaseHtml(r)}</td><td class="st-nowrap">${priceHtml(r)}</td>
         <td class="st-small">${extraHtml(key, r)}${r.trailers.length ? ` <button class="btn st-playbtn" data-st-play="${r.appid}:0" title="Xem trailer">▶ Trailer</button>` : ""}</td>
+      </tr>`).join("")}</tbody></table></div>` : `<div class="st-empty">Không có game nào khớp bộ lọc.</div>`}`;
+}
+
+// ---------- game tiềm năng (lib/steam/potential.mjs) ----------
+async function renderPotential(main, seq) {
+  const d = await api("potential");
+  if (seq !== renderSeq) return;
+  const upcoming = state.ptMode === "upcoming";
+  const all = (upcoming ? d.upcoming : d.items) ?? [];
+  if (!all.length) return void (main.innerHTML = `<div class="st-empty">Chưa có dữ liệu.</div>`);
+  const needle = lc(state.q).trim();
+  // Puzzle ở đây: tag Puzzle nằm trong 6 tag đầu (lib/steam/potential.mjs), chặt hơn tag Puzzle ở các bảng
+  const list = all.filter((g) => (!state.ptPuzzle || g.isPuzzle)
+    && (!needle || lc([g.name, ...g.developers, ...g.tags.map((t) => t.name)].join(" ")).includes(needle)));
+  const rows = state.sort ? sortRows(list) : list;
+  const r = d.rules ?? {}, w = r.weights ?? {}, p = (x) => `${Math.round((x ?? 0) * 100)}%`;
+  const why = (g) => (upcoming ? [
+    `<span class="st-badge soon">#${g.best.rank} ${esc(g.best.name)}</span>`,
+    g.climb > 0 ? `<span class="st-badge up">▲ ${g.climb} so với hôm trước</span>` : "",
+  ] : [
+    g.newToTop ? `<span class="st-badge new">Mới vào top bán chạy tuần · #${g.topRank}</span>` : g.onTop ? `<span class="st-badge">Bán chạy tuần #${g.topRank}</span>` : "",
+    g.weekClimb > 0 ? `<span class="st-badge up">▲ ${g.weekClimb} bậc so với tuần trước</span>` : "",
+    `<span class="st-badge">${num(g.perDay)} đánh giá/ngày</span>`,
+    g.breadthN >= 2 ? `<span class="st-badge">Có mặt ${g.breadthN} bảng</span>` : "",
+    g.peak ? `<span class="st-badge">${num(g.peak)} người chơi đỉnh</span>` : "",
+  ]).join("");
+  main.innerHTML = `
+    <p class="hint">${upcoming
+      ? `Game sắp ra mắt trên bảng "Sắp ra mắt được chú ý" (Steam xếp theo độ phổ biến, gần với wishlist), điểm theo hạng hiện tại và mức tăng so với ngày trước.`
+      : `Game ra trong ${r.releaseDays ?? 90} ngày đang có trên các bảng (bán chạy, mới & thịnh hành, nhiều người chơi, puzzle). Điểm 0–100 = ${p(w.velocity)} tốc độ đánh giá mỗi ngày (gần với tốc độ bán) + ${p(w.quality)} % đánh giá tích cực (từ ${r.minReviews ?? 20} đánh giá) + ${p(w.breadth)} số bảng có mặt + ${p(w.climb)} mới vào / tăng hạng bán chạy tuần + ${p(w.fresh)} độ mới.`}
+      Ngày ${dmy(d.date)} · ${rows.length}/${all.length} game.${sortNote()}</p>
+    ${rows.length ? `<div class="panel flush st-table-wrap"><table class="st-table">
+      <thead><tr><th class="num">#</th><th>Game · vì sao tiềm năng</th><th>Điểm</th><th>Tag</th><th>Đánh giá</th><th>Phát hành</th><th>Giá</th><th></th></tr></thead>
+      <tbody>${rows.map((g, i) => `<tr data-st-app="${g.appid}">
+        <td class="num st-rank">${i + 1}</td>
+        <td>${gameCell(g)}<div class="st-why">${why(g)}</div></td>
+        <td class="st-nowrap"><span class="st-ptbar"><i style="width:${g.potential}%"></i></span> <b>${g.potential}</b></td>
+        <td>${tagsHtml(g)}</td><td>${reviewHtml(g)}</td><td class="st-nowrap">${releaseHtml(g)}</td><td class="st-nowrap">${priceHtml(g)}</td>
+        <td>${g.trailers?.length ? `<button class="btn st-playbtn" data-st-play="${g.appid}:0" title="Xem trailer">▶ Trailer</button>` : ""}</td>
       </tr>`).join("")}</tbody></table></div>` : `<div class="st-empty">Không có game nào khớp bộ lọc.</div>`}`;
 }
 
@@ -335,6 +382,7 @@ function render() {
   const main = $("#st-main");
   const tab = TABS.find((t) => t.key === state.view);
   const run = state.view === "videos" ? renderVideos(main, seq) : state.view === "search" ? renderSearch(main, seq)
+    : state.view === "potential" ? renderPotential(main, seq)
     : renderBoard(main, seq, tab.board ?? state.puzzleList);
   run.catch((e) => { main.innerHTML = `<div class="st-empty">Lỗi: ${esc(e.message)}</div>`; });
 }
