@@ -45,7 +45,31 @@ const TABS = [
 const PUZZLE_LISTS = [
   { key: "puzzle-new", name: "Mới & thịnh hành" }, { key: "puzzle-top", name: "Bán chạy" }, { key: "puzzle-upcoming", name: "Sắp ra mắt" },
 ];
-const state = { view: "topsellers", puzzleList: "puzzle-new", date: "", q: "", tag: "", onlyFresh: false, vPuzzle: true, vBoard: "" };
+const state = { view: "topsellers", puzzleList: "puzzle-new", date: "", q: "", tag: "", onlyFresh: false, vPuzzle: true, vBoard: "",
+  sort: localStorage.getItem("st-sort") || "" };
+
+// ---------- sắp xếp (bảng xếp hạng và video) ----------
+// "Đánh giá cao nhất": game dưới MIN_REVIEWS đánh giá xếp sau, để game 100% từ vài đánh giá không đứng đầu.
+// Ngày phát hành: game sắp ra chưa có ngày cụ thể (chỉ có "Q1 2027"…) luôn xếp cuối.
+const MIN_REVIEWS = 50;
+const SORTS = [
+  { key: "", name: "Thứ hạng" },
+  { key: "rating", name: "Đánh giá cao nhất" },
+  { key: "reviews", name: "Nhiều đánh giá nhất" },
+  { key: "newest", name: "Mới phát hành trước" },
+  { key: "oldest", name: "Phát hành sớm nhất / sắp ra gần nhất" },
+];
+const rankOf = (g) => g.rank ?? 1e9;
+const SORTERS = {
+  rating: (a, b) => ((b.reviews ?? 0) >= MIN_REVIEWS) - ((a.reviews ?? 0) >= MIN_REVIEWS)
+    || (b.reviewPct ?? -1) - (a.reviewPct ?? -1) || (b.reviews ?? 0) - (a.reviews ?? 0) || rankOf(a) - rankOf(b),
+  reviews: (a, b) => (b.reviews ?? 0) - (a.reviews ?? 0) || rankOf(a) - rankOf(b),
+  newest: (a, b) => !a.released - !b.released || String(b.released ?? "").localeCompare(String(a.released ?? "")) || rankOf(a) - rankOf(b),
+  oldest: (a, b) => !a.released - !b.released || String(a.released ?? "").localeCompare(String(b.released ?? "")) || rankOf(a) - rankOf(b),
+};
+const sortRows = (rows) => (SORTERS[state.sort] ? [...rows].sort(SORTERS[state.sort]) : rows);
+const sortNote = () => (state.sort === "rating" ? ` Xếp theo % đánh giá tích cực; game dưới ${MIN_REVIEWS} đánh giá xếp sau.`
+  : state.sort === "newest" || state.sort === "oldest" ? " Game chưa có ngày phát hành cụ thể xếp cuối." : "");
 let META = null, ready = null, renderSeq = 0;
 const boardName = (key) => META?.boards?.find((b) => b.key === key)?.name ?? key;
 
@@ -62,6 +86,7 @@ function buildShell() {
       <label class="st-for-board">Ngày <select id="st-date"></select></label>
       <label class="st-for-board">Tag <select id="st-tag"></select></label>
       <label class="st-for-videos">Danh sách <select id="st-vboard"></select></label>
+      <label class="st-for-board st-for-videos">Sắp xếp <select id="st-sort">${SORTS.map((o) => `<option value="${o.key}">${o.name}</option>`).join("")}</select></label>
       <label class="grow st-for-board st-for-videos st-for-search">Lọc <input id="st-q" type="search" placeholder="Tên game, nhà phát triển, tag…"></label>
       <label class="check st-for-board"><span><input id="st-fresh" type="checkbox"> Chỉ game mới ra</span></label>
       <label class="check st-for-videos"><span><input id="st-vpuzzle" type="checkbox" checked> Chỉ game puzzle</span></label>
@@ -73,6 +98,8 @@ function buildShell() {
   $("#st-date").onchange = (e) => { state.date = e.target.value; render(); };
   $("#st-tag").onchange = (e) => { state.tag = e.target.value; render(); };
   $("#st-vboard").onchange = (e) => { state.vBoard = e.target.value; render(); };
+  $("#st-sort").value = SORTS.some((o) => o.key === state.sort) ? state.sort : "";
+  $("#st-sort").onchange = (e) => { state.sort = e.target.value; localStorage.setItem("st-sort", state.sort); render(); };
   $("#st-fresh").onchange = (e) => { state.onlyFresh = e.target.checked; render(); };
   $("#st-vpuzzle").onchange = (e) => { state.vPuzzle = e.target.checked; render(); };
   let qTimer;
@@ -148,11 +175,11 @@ async function renderBoard(main, seq, key) {
   if (!tags.some(([n]) => n === state.tag)) state.tag = "";
   $("#st-tag").value = state.tag;
   const needle = lc(state.q).trim();
-  const rows = d.rows.filter((r) => (!state.tag || r.tags.some((t) => t.name === state.tag)) && (!state.onlyFresh || r.isFresh)
-    && (!needle || lc([r.name, ...r.developers, ...r.tags.map((t) => t.name)].join(" ")).includes(needle)));
+  const rows = sortRows(d.rows.filter((r) => (!state.tag || r.tags.some((t) => t.name === state.tag)) && (!state.onlyFresh || r.isFresh)
+    && (!needle || lc([r.name, ...r.developers, ...r.tags.map((t) => t.name)].join(" ")).includes(needle))));
   const tab = TABS.find((t) => t.key === state.view);
   main.innerHTML = `
-    <p class="hint">${esc(tab?.hint ?? "")} Ngày ${dmy(d.date)}${d.prevDate ? `, so với ${dmy(d.prevDate)}` : " (chưa có ngày trước để so sánh)"} · ${rows.length}/${d.rows.length} game.</p>
+    <p class="hint">${esc(tab?.hint ?? "")} Ngày ${dmy(d.date)}${d.prevDate ? `, so với ${dmy(d.prevDate)}` : " (chưa có ngày trước để so sánh)"} · ${rows.length}/${d.rows.length} game.${sortNote()}</p>
     ${rows.length ? `<div class="panel flush st-table-wrap"><table class="st-table">
       <thead><tr><th class="num">#</th><th>Đổi</th><th>Game</th><th>Tag</th><th>Đánh giá</th><th>Phát hành</th><th>Giá</th><th></th></tr></thead>
       <tbody>${rows.map((r) => `<tr data-st-app="${r.appid}">
@@ -173,12 +200,12 @@ async function renderVideos(main, seq) {
     .map((b) => `<option value="${esc(b.key)}">${esc(b.name)}</option>`).join("");
   $("#st-vboard").value = boards.includes(state.vBoard) ? state.vBoard : "";
   const needle = lc(state.q).trim();
-  const items = (d.items ?? []).filter((g) => (!state.vPuzzle || g.isPuzzle) && (!state.vBoard || g.boards.includes(state.vBoard))
-    && (!needle || lc([g.name, ...g.developers, ...g.tags.map((t) => t.name)].join(" ")).includes(needle)));
+  const items = sortRows((d.items ?? []).filter((g) => (!state.vPuzzle || g.isPuzzle) && (!state.vBoard || g.boards.includes(state.vBoard))
+    && (!needle || lc([g.name, ...g.developers, ...g.tags.map((t) => t.name)].join(" ")).includes(needle))));
   const shown = items.slice(0, 200);
   main.innerHTML = `
     <p class="hint">Trailer chính thức trên Steam của game đang có trên các bảng (game puzzle trước). Rê chuột lên thẻ để xem đoạn ngắn,
-      bấm để xem cả trailer ngay trên trang. ${items.length} game${items.length > shown.length ? `, hiện ${shown.length} đầu` : ""}.</p>
+      bấm để xem cả trailer ngay trên trang. ${items.length} game${items.length > shown.length ? `, hiện ${shown.length} đầu` : ""}.${sortNote()}</p>
     ${shown.length ? `<div class="st-vgrid">${shown.map((g) => {
       const t = g.trailers[0];
       return `<div class="st-vcard" data-st-play="${g.appid}:0" ${t.micro ? `data-micro="${esc(t.micro)}"` : ""} title="${esc(t.name)}">
