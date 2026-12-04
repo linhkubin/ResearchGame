@@ -60,8 +60,9 @@ const state = {
   board: null, date: "", q: "", onlyNew: false, newsSource: "",
   // genre: thể loại chuẩn hoá (lib/china/genres.mjs); newType/newDays/ngSort: tab Game mới; puzzleKind/pzSort: tab Puzzle
   genre: "", newType: "", newDays: 30, ngSort: "", puzzleKind: "", pzSort: "",
-  // ptSort: tab Game tiềm năng ("" = điểm tiềm năng, gain, newest, hype)
-  ptSort: "",
+  // ptSort: tab Game tiềm năng ("" = điểm tiềm năng, gain, newest, hype); ptMode: "" = game đã ra / đang lên,
+  // "upcoming" = game sắp ra trên bảng đặt trước
+  ptSort: "", ptMode: "",
   // Tab phụ video (Bilibili): số ngày, cách sắp, tìm thấy qua (từ khoá / game), chỉ puzzle
   vDays: 30, vSort: "likes", vFound: "", vPuzzle: false, vGenre: "", vCat: "", vType: "",
   // Tab phụ Video gameplay: nhóm game (puzzle / mới / tất cả), kiểu puzzle, nguồn video (taptap / bilibili)
@@ -263,22 +264,32 @@ async function renderNewGames(main, seq) {
 }
 
 // ---------- Game tiềm năng (lib/china/potential.mjs) ----------
+// Hai danh sách (ô "Hiện"): game đã ra / đang lên trong Bảng tổng hợp, và game sắp ra trên bảng đặt trước
 async function renderPotential(main, seq) {
   const d = await api("potential", { kind: state.kind });
   if (seq !== renderSeq) return;
-  if (!d.items?.length) return void (main.innerHTML = `<div class="cn-empty">Chưa có dữ liệu.</div>`);
+  const upcoming = state.ptMode === "upcoming";
+  const all = (upcoming ? d.upcoming : d.items) ?? [];
+  if (!all.length) return void (main.innerHTML = `<div class="cn-empty">${upcoming && state.kind === "mini"
+    ? "Mini game không có bảng đặt trước." : "Chưa có dữ liệu."}</div>`);
   const needle = state.q.trim().toLowerCase();
-  const rows = d.items.filter((r) => genreOk(r) && (!needle || textOf(r).includes(needle)));
+  const rows = all.filter((r) => genreOk(r) && (!needle || textOf(r).includes(needle)));
   const hype = (r) => Math.max(r.fans ?? 0, r.reserve ?? 0);
   const newest = (r) => String(r.released && r.released <= d.date ? r.released : r.firstSeen ?? "");
+  // "Tăng nhiều nhất": điểm tổng hợp tăng thêm; với game sắp ra là số bậc tăng trên bảng đặt trước (mới vào bảng tính
+  // như lên từ ngay ngoài bảng)
+  const gainOf = (r) => (!upcoming ? r.gain ?? 0
+    : r.newEntry ? r.members[0].size + 1 - r.members[0].rank : r.climb ?? -1e6);
   const sorters = {
     "": (a, b) => b.potential - a.potential,
-    gain: (a, b) => (b.gain ?? 0) - (a.gain ?? 0) || b.potential - a.potential,
+    gain: (a, b) => gainOf(b) - gainOf(a) || b.potential - a.potential,
     newest: (a, b) => newest(b).localeCompare(newest(a)) || b.potential - a.potential,
     hype: (a, b) => hype(b) - hype(a) || b.potential - a.potential,
   };
   rows.sort(sorters[state.ptSort] ?? sorters[""]);
-  const w = d.rules?.weights ?? {}, p = (x) => `${Math.round((x ?? 0) * 100)}%`;
+  const w = (upcoming ? d.rules?.upcomingWeights : d.rules?.weights) ?? {}, p = (x) => `${Math.round((x ?? 0) * 100)}%`;
+  const tapBadge = (r) => (hype(r) ? `<span class="cn-badge flat">TapTap ${[r.reserve ? `${num(r.reserve)} đặt trước` : "",
+    r.fans ? `${num(r.fans)} theo dõi` : "", r.tapScore ? `★${r.tapScore}` : ""].filter(Boolean).join(" · ")}</span>` : "");
   // Vì sao là tiềm năng: điểm tổng hợp tăng, mới phát hành / lên bảng, bảng game mới, sắp ra, độ hút trên TapTap
   const why = (r) => [
     r.gain > 0 ? `<span class="cn-badge up" title="Điểm tổng hợp ${dmy(d.thenDate)} → ${dmy(d.date)}">+${r.gain} điểm${r.thenRank ? ` · #${r.thenRank} → #${r.rank}` : " · mới vào bảng tổng hợp"}</span>` : "",
@@ -287,18 +298,36 @@ async function renderPotential(main, seq) {
     r.onNewBoard ? `<span class="cn-badge new">Bảng game mới</span>` : "",
     r.upcoming ? `<span class="cn-badge flat">Sắp ra mắt</span>` : "",
     r.testing ? `<span class="cn-badge flat">Đang thử nghiệm</span>` : "",
-    hype(r) ? `<span class="cn-badge flat">TapTap ${num(r.fans)} theo dõi${r.reserve ? ` · ${num(r.reserve)} đặt trước` : ""}${r.tapScore ? ` · ★${r.tapScore}` : ""}</span>` : "",
+    tapBadge(r),
   ].join("");
+  // Game sắp ra: hạng trên bảng đặt trước so với ngày so sánh, ngày dự kiến ra, độ hút trên TapTap
+  const whyUp = (r) => {
+    const m = r.members[0], move = `#${r.thenRank} → #${m.rank} ${esc(SHORT[m.source] ?? m.source)}`;
+    return [
+      r.newEntry ? `<span class="cn-badge new" title="Chưa có trên bảng này ngày ${dmy(d.thenDate)}">Mới vào bảng đặt trước</span>`
+        : r.climb > 0 ? `<span class="cn-badge up" title="Hạng trên bảng đặt trước ${dmy(d.thenDate)} → ${dmy(d.date)}">▲ ${r.climb} bậc · ${move}</span>`
+        : r.climb < 0 ? `<span class="cn-badge down" title="Hạng trên bảng đặt trước ${dmy(d.thenDate)} → ${dmy(d.date)}">▼ ${-r.climb} bậc · ${move}</span>` : "",
+      r.released ? `<span class="cn-badge fresh">Dự kiến ra ${dmy(r.released)}</span>` : "",
+      r.testing ? `<span class="cn-badge flat">Đang thử nghiệm</span>` : "",
+      tapBadge(r),
+    ].join("");
+  };
+  const scope = state.kind ? ` (chỉ ${state.kind === "mini" ? "mini game" : "app store"})` : "";
   main.innerHTML = `
-    <p class="hint">${d.total} game tiềm năng${state.kind ? ` (chỉ ${state.kind === "mini" ? "mini game" : "app store"})` : ""}, ngày ${dmy(d.date)}${d.thenDate ? `, so với ${dmy(d.thenDate)} (${d.span} ngày trước, ngày gần nhất có dữ liệu)` : ""}.
-      Gồm game mới phát hành (≤ ${d.rules.releaseDays} ngày), mới lên bảng, đang ở bảng game mới / đặt trước, hoặc điểm tổng hợp tăng từ ${d.rules.minGain}; bỏ game đã ra hơn 1 năm.
-      Điểm 0–100 = ${p(w.gain)} điểm tổng hợp tăng thêm + ${p(w.level)} điểm tổng hợp hiện tại + ${p(w.breadth)} số nguồn có mặt + ${p(w.fresh)} độ mới + ${p(w.hype)} độ hút trên TapTap (theo dõi / đặt trước).
+    <p class="hint">${upcoming
+      ? `${d.upcomingTotal ?? all.length} game chưa ra trên bảng đặt trước (TapTap 预约, 应用宝 预约)${scope}, ngày ${dmy(d.date)}${d.thenDate ? `, so với ${dmy(d.thenDate)} (${d.span} ngày trước)` : ""}.
+      Bảng tổng hợp không tính các bảng này nên tách thành danh sách riêng.
+      Điểm 0–100 = ${p(w.level)} hạng trên bảng đặt trước (có mặt cả hai bảng được cộng thêm) + ${p(w.hype)} độ hút trên TapTap (đặt trước / theo dõi) + ${p(w.climb)} mức tăng hạng trên bảng (mới vào bảng tính như tăng khá).`
+      : `${d.total} game tiềm năng${scope}, ngày ${dmy(d.date)}${d.thenDate ? `, so với ${dmy(d.thenDate)} (${d.span} ngày trước, ngày gần nhất có dữ liệu)` : ""}.
+      Gồm game mới phát hành (≤ ${d.rules.releaseDays} ngày), mới lên bảng, đang ở bảng game mới, hoặc điểm tổng hợp tăng từ ${d.rules.minGain}; bỏ game đã ra hơn 1 năm.
+      Game chưa ra trên bảng đặt trước xem ở ô Hiện → Game sắp ra mắt.
+      Điểm 0–100 = ${p(w.gain)} điểm tổng hợp tăng thêm + ${p(w.level)} điểm tổng hợp hiện tại + ${p(w.breadth)} số nguồn có mặt + ${p(w.fresh)} độ mới + ${p(w.hype)} độ hút trên TapTap (theo dõi / đặt trước).`}
       Đang hiện ${rows.length} game.</p>
     ${rows.length ? `<div class="panel flush"><div class="table-wrap"><table class="cn-table">
       <thead><tr><th class="num">#</th><th>Game · vì sao tiềm năng</th><th>Điểm</th><th>Có mặt ở</th><th>Thể loại</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr ${attrs(r)}>
         <td class="cn-rank">${i + 1}</td>
-        <td>${gameCell(r)}<div class="cn-why-row">${why(r)}</div></td>
+        <td>${gameCell(r)}<div class="cn-why-row">${upcoming ? whyUp(r) : why(r)}</div></td>
         <td class="cn-nowrap"><span class="cn-ptbar"><i style="width:${r.potential}%"></i></span> <b>${r.potential}</b></td>
         <td>${memberChips(r)}</td><td>${genreHtml(r)}</td>
       </tr>`).join("")}</tbody></table></div></div>` : `<div class="cn-empty">Không có game nào khớp bộ lọc.</div>`}`;
@@ -719,6 +748,7 @@ function bind() {
   $("#cn-ng-sort").onchange = (e) => { state.ngSort = e.target.value; render(); };
   $("#cn-pz-sort").onchange = (e) => { state.pzSort = e.target.value; render(); };
   $("#cn-pt-sort").onchange = (e) => { state.ptSort = e.target.value; render(); };
+  $("#cn-pt-mode").onchange = (e) => { state.ptMode = e.target.value; render(); };
   $("#cn-vdays").onchange = (e) => { state.vDays = Number(e.target.value); render(); };
   $("#cn-vsort").onchange = (e) => { state.vSort = e.target.value; render(); };
   $("#cn-vfound").onchange = (e) => { state.vFound = e.target.value; render(); };

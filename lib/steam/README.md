@@ -12,7 +12,7 @@ node steam-daily.mjs --no-export # chỉ lấy dữ liệu, không đụng data/
 
 Trong web (server 4317) có nút "Cập nhật Steam" làm việc giống `npm run steam`.
 
-Quy trình 08:30 của Chart Tracker tự chạy `steam-daily.mjs` ở bước "steam" (tiến trình con, có giới hạn thời gian), trước bước tóm tắt và đăng web. Mỗi lúc chỉ một lần lấy dữ liệu (khoá trong bảng `locks` của `data/steam.db`).
+Quy trình 08:30 của Chart Tracker tự chạy `steam-daily.mjs` ở bước "steam" (tiến trình con, giới hạn 25 phút), trước bước tóm tắt và đăng web. Mỗi request thử lại 3 lần (chờ 5 rồi 15 giây). Nếu 2 request liên tiếp đều lỗi mạng cả 3 lần, các request trong 10 phút sau báo lỗi ngay thay vì chờ, để bước Steam không chạy quá giới hạn khi mạng treo. Mỗi lúc chỉ một lần lấy dữ liệu (khoá trong bảng `locks` của `data/steam.db`).
 
 ## Nguồn dữ liệu
 
@@ -36,7 +36,7 @@ Quy trình 08:30 của Chart Tracker tự chạy `steam-daily.mjs` ở bước "
 ## Tab phụ
 
 - **Bán chạy, Mới & thịnh hành, Sắp ra mắt, Nhiều người chơi**: bảng theo ngày, so với lần lấy trước (lên / xuống hạng, mới vào), lọc theo tag, "chỉ game mới ra" (ra trong 30 ngày).
-- **Game tiềm năng** (`lib/steam/potential.mjs`, cấu hình `POTENTIAL` trong `lib/steam/config.mjs`): game ra trong 90 ngày đang có trên các bảng; điểm 0–100 = 35% số đánh giá mỗi ngày kể từ khi phát hành (gần với tốc độ bán) + 20% % đánh giá tích cực (từ 20 đánh giá) + 15% số bảng có mặt + 15% mới vào / tăng hạng bán chạy tuần (Steam trả số tuần trên bảng và hạng tuần trước) + 15% độ mới. Chế độ "Sắp ra mắt" xếp game chưa ra theo hạng bảng Sắp ra mắt. "Chỉ game puzzle" ở đây chặt hơn: tag Puzzle phải nằm trong 6 tag đầu. Bảng `app_stats` (12/2026) bắt đầu lưu số đánh giá theo ngày để sau này tính mức tăng thật.
+- **Game tiềm năng** (`lib/steam/potential.mjs`, cấu hình `POTENTIAL` trong `lib/steam/config.mjs`): game ra trong 90 ngày đang có trên các bảng; điểm 0–100 = 35% số đánh giá mỗi ngày kể từ khi phát hành (gần với tốc độ bán) + 20% % đánh giá tích cực (từ 20 đánh giá) + 15% số bảng chung có mặt (bán chạy, mới & thịnh hành, nhiều người chơi; bảng Puzzle là tập con của bảng chung lọc theo tag nên không tính, kẻo game puzzle được cộng điểm oan) + 15% mới vào / tăng hạng bán chạy tuần (Steam trả số tuần trên bảng và hạng tuần trước) + 15% độ mới. Chế độ "Sắp ra mắt" xếp game chưa ra theo hạng bảng "Sắp ra mắt được chú ý" (75%) và mức tăng hạng so với hôm trước (25%). Game chỉ có ở "Puzzle sắp ra mắt" (danh sách hẹp hơn nên hạng dễ cao) chấm theo hạng ở danh sách đó rồi nhân `puzzleOnlyFactor` (0,7). "Chỉ game puzzle" ở đây chặt hơn: tag Puzzle phải nằm trong 6 tag đầu. Bảng `app_stats` (12/2026) bắt đầu lưu số đánh giá theo ngày để sau này tính mức tăng thật. Bảng này chỉ ghi game lấy được chi tiết trong ngày (cột `updated`), để bước chi tiết lỗi không tạo ra một ngày tăng 0 giả.
 - **Puzzle**: ba danh sách theo tag Puzzle.
 - **Video gameplay**: trailer chính thức của game trên các bảng (puzzle trước), rê chuột để xem đoạn ngắn, bấm để xem cả trailer ngay trên trang.
 - **Tìm game**: mọi game từng lên bảng.

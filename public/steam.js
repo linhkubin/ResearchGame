@@ -210,9 +210,12 @@ async function renderPotential(main, seq) {
     && (!needle || lc([g.name, ...g.developers, ...g.tags.map((t) => t.name)].join(" ")).includes(needle)));
   const rows = state.sort ? sortRows(list) : list;
   const r = d.rules ?? {}, w = r.weights ?? {}, p = (x) => `${Math.round((x ?? 0) * 100)}%`;
+  const pzFactor = String(r.puzzleOnlyFactor ?? 0.7).replace(".", ",");
   const why = (g) => (upcoming ? [
     `<span class="st-badge soon">#${g.best.rank} ${esc(g.best.name)}</span>`,
     g.climb > 0 ? `<span class="st-badge up">▲ ${g.climb} so với hôm trước</span>` : "",
+    g.puzzleOnly ? `<span class="st-badge" title="Danh sách Puzzle hẹp hơn bảng chung nên hạng dễ cao: điểm nhân ${pzFactor}">Chỉ có ở danh sách Puzzle</span>`
+      : g.puzzleRank ? `<span class="st-badge">Puzzle sắp ra #${g.puzzleRank}</span>` : "",
   ] : [
     g.newToTop ? `<span class="st-badge new">Mới vào top bán chạy tuần · #${g.topRank}</span>` : g.onTop ? `<span class="st-badge">Bán chạy tuần #${g.topRank}</span>` : "",
     g.weekClimb > 0 ? `<span class="st-badge up">▲ ${g.weekClimb} bậc so với tuần trước</span>` : "",
@@ -222,8 +225,9 @@ async function renderPotential(main, seq) {
   ]).join("");
   main.innerHTML = `
     <p class="hint">${upcoming
-      ? `Game sắp ra mắt trên bảng "Sắp ra mắt được chú ý" (Steam xếp theo độ phổ biến, gần với wishlist), điểm theo hạng hiện tại và mức tăng so với ngày trước.`
-      : `Game ra trong ${r.releaseDays ?? 90} ngày đang có trên các bảng (bán chạy, mới & thịnh hành, nhiều người chơi, puzzle). Điểm 0–100 = ${p(w.velocity)} tốc độ đánh giá mỗi ngày (gần với tốc độ bán) + ${p(w.quality)} % đánh giá tích cực (từ ${r.minReviews ?? 20} đánh giá) + ${p(w.breadth)} số bảng có mặt + ${p(w.climb)} mới vào / tăng hạng bán chạy tuần + ${p(w.fresh)} độ mới.`}
+      ? `Game sắp ra mắt trên bảng "Sắp ra mắt được chú ý" (Steam xếp theo độ phổ biến, gần với wishlist), điểm theo hạng ở bảng đó và mức tăng so với ngày trước.
+        Game chỉ có ở danh sách "Puzzle sắp ra mắt" (hẹp hơn nên hạng dễ cao) chấm theo hạng ở danh sách đó rồi nhân ${pzFactor}.`
+      : `Game ra trong ${r.releaseDays ?? 90} ngày đang có trên các bảng (bán chạy, mới & thịnh hành, nhiều người chơi, puzzle). Điểm 0–100 = ${p(w.velocity)} tốc độ đánh giá mỗi ngày (gần với tốc độ bán) + ${p(w.quality)} % đánh giá tích cực (từ ${r.minReviews ?? 20} đánh giá) + ${p(w.breadth)} số bảng chung có mặt (bán chạy, mới & thịnh hành, nhiều người chơi; bảng Puzzle không tính vì là tập con) + ${p(w.climb)} mới vào / tăng hạng bán chạy tuần + ${p(w.fresh)} độ mới.`}
       Ngày ${dmy(d.date)} · ${rows.length}/${all.length} game.${sortNote()}</p>
     ${rows.length ? `<div class="panel flush st-table-wrap"><table class="st-table">
       <thead><tr><th class="num">#</th><th>Game · vì sao tiềm năng</th><th>Điểm</th><th>Tag</th><th>Đánh giá</th><th>Phát hành</th><th>Giá</th><th></th></tr></thead>
