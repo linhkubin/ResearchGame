@@ -330,7 +330,7 @@ async function renderPotential(main, seq) {
       <thead><tr><th class="num">#</th><th>Game · vì sao tiềm năng</th><th>Điểm</th><th>Có mặt ở</th><th>Thể loại</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr ${attrs(r)}>
         <td class="cn-rank">${i + 1}</td>
-        <td>${gameCell(r)}<div class="cn-why-row">${upcoming ? whyUp(r) : why(r)}</div></td>
+        <td>${gameCell(r)}<div class="cn-why-row">${upcoming ? whyUp(r) : why(r)}</div>${apkLine(r.members)}</td>
         <td class="cn-nowrap"><span class="cn-ptbar"><i style="width:${r.potential}%"></i></span> <b>${r.potential}</b></td>
         <td>${memberChips(r)}</td><td>${genreHtml(r)}</td>
       </tr>`).join("")}</tbody></table></div></div>` : `<div class="cn-empty">Không có game nào khớp bộ lọc.</div>`}`;
@@ -388,7 +388,7 @@ async function renderGlobal(main, seq) {
       <thead><tr><th class="num">#</th><th>Game · vì sao mới nổi</th><th>Điểm</th><th>Ở Mỹ / quốc tế</th><th>Có mặt ở</th><th>Thể loại</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr ${attrs(r)}>
         <td class="cn-rank">${i + 1}</td>
-        <td>${gameCell(r)}${r.titleEn ? `<div class="cn-game-line">EN: ${esc(r.titleEn)}</div>` : ""}<div class="cn-why-row">${why(r)}</div></td>
+        <td>${gameCell(r)}${r.titleEn ? `<div class="cn-game-line">EN: ${esc(r.titleEn)}</div>` : ""}<div class="cn-why-row">${why(r)}</div>${apkLine(r.members)}</td>
         <td class="cn-nowrap"><span class="cn-ptbar"><i style="width:${r.potential}%"></i></span> <b>${r.potential}</b></td>
         <td class="cn-gl">${globalCell(r)}</td>
         <td>${memberChips(r)}</td><td>${genreHtml(r)}</td>
@@ -677,6 +677,26 @@ async function renderSearch(main, seq) {
   ).join("")}</div></div>` : `<div class="cn-empty">Không tìm thấy.</div>`;
 }
 
+// ---------- Tải APK từ store chính thức ----------
+// Store Android Trung Quốc cho tải APK trực tiếp từ trang game: TapTap (nút 下载, game đang đặt trước / thử nghiệm thì
+// chưa có), 应用宝 (下载), Xiaomi (直接下载). App Store, mini game WeChat / Douyin không có APK. Chỉ trỏ tới trang của
+// store gốc, không qua trang APK trung gian.
+const APK_STORES = {
+  taptap: { name: "TapTap", url: (id) => `https://www.taptap.cn/app/${encodeURIComponent(id)}`, hint: "nút 下载" },
+  tencent: { name: "应用宝", url: (id) => `https://sj.qq.com/appdetail/${encodeURIComponent(id)}`, hint: "nút 下载" },
+  xiaomi: { name: "Xiaomi", url: (id) => `https://app.mi.com/details?id=${encodeURIComponent(id)}`, hint: "nút 直接下载" },
+};
+function apkLinks(list) {
+  const seen = new Set();
+  return list.filter((m) => APK_STORES[m.source] && !seen.has(m.source) && seen.add(m.source))
+    .map((m) => ({ ...APK_STORES[m.source], href: APK_STORES[m.source].url(m.appId) }));
+}
+// Dòng nhỏ trong bảng: "APK: TapTap · 应用宝"
+const apkLine = (members) => {
+  const links = apkLinks(members ?? []);
+  return links.length ? `<div class="cn-apk">Tải APK: ${links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer" title="Trang ${esc(l.name)}, ${esc(l.hint)}">${esc(l.name)}</a>`).join(" · ")}</div>` : "";
+};
+
 // ---------- Chi tiết game ----------
 function spark(points) {
   const W = 200, H = 40, P = 5;
@@ -723,6 +743,14 @@ async function openDetail(source, appId) {
       }).join("") || `<span class="cn-small">Không có trên bảng nào trong 30 ngày qua.</span>`}</div></div>
       ${g.elsewhere.length ? `<div><h3>Cùng tên ở nguồn khác</h3><div class="cn-links" style="margin-top:8px">${g.elsewhere.map((e) =>
         `<a href="#" data-cn-source="${esc(e.source)}" data-cn-app="${esc(e.appId)}">${esc(sourceName(e.source))}<small>${e.best ? `#${e.best} · ` : ""}${dmy(e.lastSeen)}</small></a>`).join("")}</div></div>` : ""}
+      ${(() => {
+        const links = apkLinks([{ source: a.source, appId: a.appId }, ...g.elsewhere]);
+        const official = `https://www.baidu.com/s?wd=${encodeURIComponent(`${a.title} 官网 安卓下载`)}`;
+        return `<div><h3>Tải APK (chính thức)</h3><div class="cn-links" style="margin-top:8px">
+          ${links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(l.name)}<small>trang game, ${esc(l.hint)}</small></a>`).join("")}
+          <a href="${esc(official)}" target="_blank" rel="noopener noreferrer">Trang chủ game (官网)<small>tìm trên Baidu: 官网 安卓下载</small></a>
+        </div><p class="cn-small" style="margin-top:6px">${links.length ? "" : "Game này chưa thấy trên TapTap / 应用宝 / Xiaomi (mini game hoặc chỉ có trên App Store). "}Chỉ tải từ store gốc hoặc trang chủ game. Nhiều game đòi số điện thoại Trung Quốc và xác minh danh tính (实名认证); nên cài trên máy test hoặc giả lập.</p></div>`;
+      })()}
       <div><h3>Tra cứu thêm</h3><div class="cn-links" style="margin-top:8px">
         ${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Trang nguồn<small>${esc(sourceName(a.source))}</small></a>` : ""}
         ${META.lookupLinks.map((l) => `<a href="${esc(l.url.replace("{q}", q))}" target="_blank" rel="noopener noreferrer">${esc(l.name)}<small>${esc(l.desc)}</small></a>`).join("")}
@@ -846,6 +874,8 @@ function bind() {
     // "Xem cả bảng" ở Tổng quan: chọn bảng rồi để link #/china/chart chuyển tab
     const boardLink = e.target.closest("a[data-cn-board]");
     if (boardLink) { state.board = boardLink.dataset.cnBoard; state.date = ""; fillControls(); return; }
+    // Link ra ngoài (tải APK, game giống ở Mỹ) trong một dòng game: mở link, không mở chi tiết game
+    if (e.target.closest('a[target="_blank"]')) return;
     const g = e.target.closest("[data-cn-app]");
     if (g) { e.preventDefault(); openDetail(g.dataset.cnSource, g.dataset.cnApp); }
   });
