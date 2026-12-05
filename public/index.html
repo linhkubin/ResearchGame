@@ -228,6 +228,7 @@
         <a class="subtab" href="#/china/aggregate" data-cn-tab="aggregate">Bảng tổng hợp</a>
         <a class="subtab" href="#/china/newgames" data-cn-tab="newgames">Game mới</a>
         <a class="subtab" href="#/china/potential" data-cn-tab="potential">Game tiềm năng</a>
+        <a class="subtab" href="#/china/global" data-cn-tab="global">Chưa có ở Mỹ</a>
         <a class="subtab" href="#/china/puzzle" data-cn-tab="puzzle">Puzzle</a>
         <a class="subtab" href="#/china/gameplay" data-cn-tab="gameplay">Video gameplay</a>
         <a class="subtab" href="#/china/bilibili" data-cn-tab="bilibili">Video Bilibili</a>
@@ -240,7 +241,7 @@
       <div class="cn-controls">
         <label class="cn-for-overview cn-for-chart cn-for-tags">Nguồn <select id="cn-source"></select></label>
         <label class="cn-for-chart">Bảng <select id="cn-board"></select></label>
-        <label class="cn-for-aggregate cn-for-newgames cn-for-potential cn-for-puzzle cn-for-gameplay">Kênh <select id="cn-kind"><option value="">Tất cả</option><option value="app">App (store)</option><option value="mini">Mini game</option></select></label>
+        <label class="cn-for-aggregate cn-for-newgames cn-for-potential cn-for-global cn-for-puzzle cn-for-gameplay">Kênh <select id="cn-kind"><option value="">Tất cả</option><option value="app">App (store)</option><option value="mini">Mini game</option></select></label>
         <label class="cn-for-newgames">Loại <select id="cn-newtype">
           <option value="">Tất cả game mới</option>
           <option value="released">Mới phát hành</option>
@@ -251,7 +252,18 @@
         <label class="cn-for-newgames">Trong <select id="cn-newdays">
           <option value="7">7 ngày</option><option value="14">14 ngày</option><option value="30" selected>30 ngày</option><option value="60">60 ngày</option>
         </select></label>
-        <label class="cn-for-aggregate cn-for-chart cn-for-newgames cn-for-potential">Thể loại <select id="cn-genre"></select></label>
+        <label class="cn-for-aggregate cn-for-chart cn-for-newgames cn-for-potential cn-for-global">Thể loại <select id="cn-genre"></select></label>
+        <label class="cn-for-global">Ở Mỹ <select id="cn-gl-status">
+          <option value="none">Chưa thấy ở Mỹ / quốc tế</option><option value="open">Chưa thấy + chỉ có tên tương tự</option>
+          <option value="similar">Có game tên tương tự</option><option value="name">Đã có game tên trùng / gần giống</option>
+          <option value="same">Đã có ở Mỹ (cùng app)</option><option value="">Tất cả</option>
+        </select></label>
+        <label class="cn-for-global">Nhóm <select id="cn-gl-list">
+          <option value="">Tất cả</option><option value="potential">Đã ra / đang lên</option><option value="upcoming">Sắp ra mắt</option>
+        </select></label>
+        <label class="cn-for-global">Sắp xếp <select id="cn-gl-sort">
+          <option value="">Điểm tiềm năng</option><option value="newest">Mới phát hành / lên bảng</option><option value="hype">Theo dõi + đặt trước (TapTap)</option>
+        </select></label>
         <label class="cn-for-potential">Hiện <select id="cn-pt-mode">
           <option value="">Game đã ra / đang lên</option><option value="upcoming">Game sắp ra mắt (đặt trước)</option>
         </select></label>
@@ -298,7 +310,7 @@
         <label class="cn-for-bilibili">Khu <select id="cn-vcat"></select></label>
         <label class="cn-for-bilibili">Tìm thấy qua <select id="cn-vfound"></select></label>
         <label class="cn-for-news">Nguồn tin <select id="cn-news-source"></select></label>
-        <label class="grow cn-for-chart cn-for-aggregate cn-for-newgames cn-for-potential cn-for-puzzle cn-for-gameplay cn-for-bilibili cn-for-news cn-for-search">Lọc
+        <label class="grow cn-for-chart cn-for-aggregate cn-for-newgames cn-for-potential cn-for-global cn-for-puzzle cn-for-gameplay cn-for-bilibili cn-for-news cn-for-search">Lọc
           <input id="cn-q" type="search" placeholder="Tên game (Trung hoặc Việt), nhà phát triển, thể loại…">
         </label>
         <label class="check cn-for-chart cn-for-aggregate cn-for-puzzle"><span><input id="cn-only-new" type="checkbox"> Chỉ game mới</span></label>

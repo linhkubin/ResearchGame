@@ -393,6 +393,7 @@ body[data-view="potential"] .genre-bar, body[data-view="publisher"] .genre-bar {
 #view-china[data-cn-view="search"] .cn-for-search, #view-china[data-cn-view="aggregate"] .cn-for-aggregate,
 #view-china[data-cn-view="newgames"] .cn-for-newgames, #view-china[data-cn-view="puzzle"] .cn-for-puzzle,
 #view-china[data-cn-view="potential"] .cn-for-potential,
+#view-china[data-cn-view="global"] .cn-for-global,
 #view-china[data-cn-view="bilibili"] .cn-for-bilibili, #view-china[data-cn-view="gameplay"] .cn-for-gameplay { display: flex; }
 /* Tab Video gameplay: ô chỉ dùng cho một chế độ (kho video / theo game) */
 #view-china[data-cn-gpmode="feed"] .cn-gp-games, #view-china[data-cn-gpmode="games"] .cn-gp-feed { display: none !important; }
@@ -590,3 +591,9 @@ body[data-view="potential"] .genre-bar, body[data-view="publisher"] .genre-bar {
 .cn-nowrap { white-space: nowrap; }
 .cn-ptbar { width: 70px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; display: inline-block; vertical-align: middle; }
 .cn-ptbar i { display: block; height: 100%; background: var(--accent); }
+
+/* Tab phụ "Chưa có ở Mỹ" của Trung Quốc */
+.cn-gl { min-width: 200px; }
+.cn-gl-match { margin-top: 4px; line-height: 1.3; }
+.cn-gl-match a { font-size: 12.5px; }
+.cn-gl-match small { display: block; color: var(--muted); font-size: 11.5px; }

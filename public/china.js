@@ -27,6 +27,7 @@ const staticChina = {
   aggregate: async (p) => (await load(`aggregate/${kindFile(p)}.json`)) ?? { date: null, prevDate: null, total: 0, rows: [] },
   newgames: async () => (await load("newgames.json")) ?? { date: null, rows: [] },
   potential: async (p) => (await load(`potential/${kindFile(p)}.json`)) ?? { date: null, items: [], total: 0, rules: {} },
+  global: async () => (await load("global.json")) ?? { date: null, items: [], counts: {}, rules: {} },
   videos: async (p) => (await load(`videos/${p.platform === "douyin" ? "douyin" : "bilibili"}.json`)) ?? { items: [], foundBy: [], total: 0 },
   gameplay: async () => (await load("videos/gameplay.json")) ?? { games: [], kinds: [], total: 0 },
   puzzlevideos: async () => (await load("videos/puzzle.json")) ?? { items: [], kinds: [], total: 0 },
@@ -53,7 +54,7 @@ const api = (path, params = {}) => (STATIC ? (staticChina[path] ?? (async () => 
   : fetch(`/api/china/${path}?${new URLSearchParams(params)}`).then((r) => r.json()));
 
 // ---------- trạng thái ----------
-const VIEWS = ["aggregate", "newgames", "potential", "puzzle", "gameplay", "bilibili", "overview", "chart", "tags", "news", "search"];
+const VIEWS = ["aggregate", "newgames", "potential", "global", "puzzle", "gameplay", "bilibili", "overview", "chart", "tags", "news", "search"];
 const state = {
   view: "aggregate", kind: "",
   source: localStorage.getItem("ct-source") || "wechat",
@@ -63,6 +64,8 @@ const state = {
   // ptSort: tab Game tiềm năng ("" = điểm tiềm năng, gain, newest, hype); ptMode: "" = game đã ra / đang lên,
   // "upcoming" = game sắp ra trên bảng đặt trước
   ptSort: "", ptMode: "",
+  // Tab phụ "Chưa có ở Mỹ": trạng thái ở Mỹ ("open" = chưa thấy + chỉ tương tự), nhóm (đã ra / sắp ra), cách sắp
+  glStatus: "none", glList: "", glSort: "",
   // Tab phụ video (Bilibili): số ngày, cách sắp, tìm thấy qua (từ khoá / game), chỉ puzzle
   vDays: 30, vSort: "likes", vFound: "", vPuzzle: false, vGenre: "", vCat: "", vType: "",
   // Tab phụ Video gameplay: nhóm game (puzzle / mới / tất cả), kiểu puzzle, nguồn video (taptap / bilibili)
@@ -329,6 +332,65 @@ async function renderPotential(main, seq) {
         <td class="cn-rank">${i + 1}</td>
         <td>${gameCell(r)}<div class="cn-why-row">${upcoming ? whyUp(r) : why(r)}</div></td>
         <td class="cn-nowrap"><span class="cn-ptbar"><i style="width:${r.potential}%"></i></span> <b>${r.potential}</b></td>
+        <td>${memberChips(r)}</td><td>${genreHtml(r)}</td>
+      </tr>`).join("")}</tbody></table></div></div>` : `<div class="cn-empty">Không có game nào khớp bộ lọc.</div>`}`;
+}
+
+// ---------- Chưa có ở Mỹ (lib/china/global.mjs) ----------
+const GL_STATUS = {
+  none: ["Chưa thấy ở Mỹ / quốc tế", "new"],
+  similar: ["Có game tên tương tự", "flat"],
+  name: ["Đã có game tên trùng / gần giống", "down"],
+  same: ["Đã có ở Mỹ (cùng app)", "down"],
+  unchecked: ["Chưa tra", "flat"],
+};
+async function renderGlobal(main, seq) {
+  const d = await api("global");
+  if (seq !== renderSeq) return;
+  if (!d.items?.length) return void (main.innerHTML = `<div class="cn-empty">Chưa có dữ liệu.</div>`);
+  const kindOf = Object.fromEntries(META.sources.map((s) => [s.key, s.kind]));
+  const needle = state.q.trim().toLowerCase();
+  const statusOk = (s) => !state.glStatus || (state.glStatus === "open" ? s === "none" || s === "similar" : s === state.glStatus);
+  const rows = d.items.filter((r) => statusOk(r.global.status) && (!state.glList || r.list === state.glList)
+    && (!state.kind || r.members.some((m) => kindOf[m.source] === state.kind)) && genreOk(r)
+    && (!needle || `${textOf(r)} ${(r.titleEn ?? "").toLowerCase()}`.includes(needle)));
+  const hype = (r) => Math.max(r.fans ?? 0, r.reserve ?? 0);
+  const newest = (r) => String(r.released ?? r.firstSeen ?? "");
+  const sorters = {
+    "": (a, b) => b.potential - a.potential,
+    newest: (a, b) => newest(b).localeCompare(newest(a)) || b.potential - a.potential,
+    hype: (a, b) => hype(b) - hype(a) || b.potential - a.potential,
+  };
+  rows.sort(sorters[state.glSort] ?? sorters[""]);
+  const c = d.counts ?? {};
+  const why = (r) => [
+    r.list === "upcoming" ? `<span class="cn-badge flat">Sắp ra mắt (đặt trước)</span>` : "",
+    r.gain > 0 ? `<span class="cn-badge up">+${r.gain} điểm tổng hợp</span>` : "",
+    r.isNewRelease ? `<span class="cn-badge fresh">Phát hành ${dmy(r.released)}</span>` : "",
+    r.discovered ? `<span class="cn-badge new">Lên bảng ${dmy(r.firstSeen)}</span>` : "",
+    r.onNewBoard ? `<span class="cn-badge new">Bảng game mới</span>` : "",
+    hype(r) ? `<span class="cn-badge flat">TapTap ${[r.reserve ? `${num(r.reserve)} đặt trước` : "", r.fans ? `${num(r.fans)} theo dõi` : ""].filter(Boolean).join(" · ")}</span>` : "",
+  ].join("");
+  const globalCell = (r) => {
+    const [label, cls] = GL_STATUS[r.global.status] ?? GL_STATUS.unchecked;
+    const list = [...r.global.same, ...r.global.matches].slice(0, 3).map((m) => `<div class="cn-gl-match">
+      <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>
+      <small>${esc(m.where)}${m.sim != null ? ` · giống ${Math.round(m.sim * 100)}%` : ` · ${esc(m.how)}`}${m.developer ? ` · ${esc(m.developer)}` : ""}</small></div>`).join("");
+    return `<span class="cn-badge ${cls}">${label}</span>${list}`;
+  };
+  main.innerHTML = `
+    <p class="hint">Game Trung Quốc mới nổi (${d.items.length} game: danh sách Game tiềm năng và game sắp ra đứng đầu, ngày ${dmy(d.date)}) đối chiếu với Mỹ / quốc tế:
+      ${c.none ?? 0} chưa thấy, ${c.similar ?? 0} có game tên tương tự, ${c.name ?? 0} có game tên trùng / gần giống, ${c.same ?? 0} đã có cùng app ở Mỹ${c.unchecked ? `, ${c.unchecked} chưa tra` : ""}.
+      Cách đối chiếu: cùng app trên App Store / Google Play Mỹ; tên (dịch sang tiếng Anh) so với game trong bảng xếp hạng, game mới của 5 nước đang theo dõi và Steam; tìm trên App Store Mỹ.
+      Game Trung Quốc ra quốc tế hay đổi tên hẳn, nên "chưa thấy" là chưa tìm ra chứ chưa chắc chưa có: bấm tên game để tra thêm.
+      Đang hiện ${rows.length} game.</p>
+    ${rows.length ? `<div class="panel flush"><div class="table-wrap"><table class="cn-table">
+      <thead><tr><th class="num">#</th><th>Game · vì sao mới nổi</th><th>Điểm</th><th>Ở Mỹ / quốc tế</th><th>Có mặt ở</th><th>Thể loại</th></tr></thead>
+      <tbody>${rows.map((r, i) => `<tr ${attrs(r)}>
+        <td class="cn-rank">${i + 1}</td>
+        <td>${gameCell(r)}${r.titleEn ? `<div class="cn-game-line">EN: ${esc(r.titleEn)}</div>` : ""}<div class="cn-why-row">${why(r)}</div></td>
+        <td class="cn-nowrap"><span class="cn-ptbar"><i style="width:${r.potential}%"></i></span> <b>${r.potential}</b></td>
+        <td class="cn-gl">${globalCell(r)}</td>
         <td>${memberChips(r)}</td><td>${genreHtml(r)}</td>
       </tr>`).join("")}</tbody></table></div></div>` : `<div class="cn-empty">Không có game nào khớp bộ lọc.</div>`}`;
 }
@@ -692,7 +754,7 @@ function render() {
   const main = $("#cn-main");
   if (!META?.sources?.length && state.view !== "news")
     return void (main.innerHTML = `<div class="cn-empty">Chưa có dữ liệu thị trường Trung Quốc.${STATIC ? "" : ` Bấm "Cập nhật Trung Quốc" để lấy lần đầu (khoảng 3–5 phút).`}</div>`);
-  ({ aggregate: renderAggregate, newgames: renderNewGames, potential: renderPotential, puzzle: renderPuzzle, gameplay: renderGameplay, bilibili: renderVideos, overview: renderOverview, chart: renderChart,
+  ({ aggregate: renderAggregate, newgames: renderNewGames, potential: renderPotential, global: renderGlobal, puzzle: renderPuzzle, gameplay: renderGameplay, bilibili: renderVideos, overview: renderOverview, chart: renderChart,
     tags: renderTags, news: renderNews, search: renderSearch })[state.view](main, seq)
     .catch((e) => { main.innerHTML = `<div class="cn-empty">Lỗi: ${esc(e.message)}</div>`; });
 }
@@ -749,6 +811,9 @@ function bind() {
   $("#cn-pz-sort").onchange = (e) => { state.pzSort = e.target.value; render(); };
   $("#cn-pt-sort").onchange = (e) => { state.ptSort = e.target.value; render(); };
   $("#cn-pt-mode").onchange = (e) => { state.ptMode = e.target.value; render(); };
+  $("#cn-gl-status").onchange = (e) => { state.glStatus = e.target.value; render(); };
+  $("#cn-gl-list").onchange = (e) => { state.glList = e.target.value; render(); };
+  $("#cn-gl-sort").onchange = (e) => { state.glSort = e.target.value; render(); };
   $("#cn-vdays").onchange = (e) => { state.vDays = Number(e.target.value); render(); };
   $("#cn-vsort").onchange = (e) => { state.vSort = e.target.value; render(); };
   $("#cn-vfound").onchange = (e) => { state.vFound = e.target.value; render(); };
