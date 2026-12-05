@@ -1,0 +1,1 @@
+{"running":false,"static":true,"lastRun":{"id":15,"started_at":"2026-12-05T11:17:55.463Z","finished_at":"2026-12-05T11:29:28.551Z","ok":32,"failed":3,"errors":"[{\"what\":\"wechat mini game\",\"error\":\"fetch failed\"},{\"what\":\"tin GameLook\",\"error\":\"The operation was aborted due to timeout\"},{\"what\":\"tin 游戏茶馆\",\"error\":\"fetch failed\"}]"}}
