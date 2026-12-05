@@ -946,30 +946,103 @@ async function runGlobalSearch() {
 }
 
 // ================= trạng thái cập nhật =================
-let wasRunning = false;
-const STEP_LABEL = { charts: "bảng xếp hạng", publishers: "nhà phát hành", news: "tin ngành", newgames: "game mới (5 nước)", digest: "tóm tắt", publish: "bản công khai", china: "thị trường Trung Quốc", steam: "Steam" };
+// Tiến trình quy trình hằng ngày (lib/daily.mjs ghi data/daily-status.json, server đọc ở /api/daily-run): chạy ở server,
+// Task Scheduler hay npm run daily đều hiện được. Bấm vào dòng trạng thái để mở bảng từng bước: xong / đang chạy / chưa chạy.
+let wasRunning = false, runPanelOpen = false, lastRun, statusTimer = null;
+
+const dur = (sec) => {
+  if (sec == null) return "";
+  sec = Math.max(0, Math.round(sec));
+  if (sec < 60) return `${sec} giây`;
+  const m = Math.round(sec / 60);
+  return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ ${m % 60 ? `${m % 60} phút` : ""}`.trim();
+};
+const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "");
+const since = (iso, now) => (Date.parse(now ?? new Date().toISOString()) - Date.parse(iso)) / 1000;
+
+// Giờ xong dự kiến: phần còn lại của bước đang chạy + thời gian các bước chưa chạy, theo lần chạy trước
+function runEta(run) {
+  let left = 0;
+  for (const st of run.steps) {
+    if (st.status === "running") left += Math.max(30, (st.typical ?? 60) - since(st.start, run.now));
+    else if (st.status === "pending") left += st.typical ?? 60;
+  }
+  return new Date(Date.parse(run.now ?? new Date().toISOString()) + left * 1000).toISOString();
+}
+function runFraction(run) {
+  let total = 0, done = 0;
+  for (const st of run.steps) {
+    const t = st.typical ?? 60;
+    total += t;
+    if (st.status === "done" || st.status === "error") done += t;
+    else if (st.status === "running") done += Math.min(t * 0.95, since(st.start, run.now));
+  }
+  return total ? done / total : 0;
+}
+
+const RUN_ICON = { done: "✓", running: "⟳", pending: "○", error: "✕", skipped: "–" };
+function renderRunPanel(run) {
+  const box = $("#run-panel");
+  if (run === undefined) { box.innerHTML = `<p class="muted">Đang tải trạng thái…</p>`; return; }
+  if (!run?.steps?.length) { box.innerHTML = `<p class="muted">Chưa có lần chạy nào được ghi lại.</p>`; return; }
+  const doneN = run.steps.filter((x) => x.status === "done").length;
+  const head = run.running
+    ? `<b>Đang chạy dữ liệu mới</b> · bắt đầu ${hhmm(run.startedAt)} · xong ${doneN}/${run.steps.length} bước · dự kiến xong khoảng <b>${hhmm(runEta(run))}</b>`
+    : run.aborted
+      ? `<b class="run-bad">Lần chạy bắt đầu ${fmtDateTime(run.startedAt)} bị dừng giữa chừng</b> (khoảng ${hhmm(run.finishedAt)}; máy ngủ / tắt hoặc tiến trình bị tắt). Bấm "Cập nhật ngay" để chạy lại.`
+      : `<b>Lần chạy gần nhất</b>: ${fmtDateTime(run.startedAt)} → ${hhmm(run.finishedAt)} (${dur(since(run.startedAt, run.finishedAt))})${run.steps.some((x) => x.status === "error") ? ` · <span class="run-bad">có bước lỗi</span>` : ""}`;
+  const rows = run.steps.map((st) => {
+    let info;
+    if (st.status === "done") info = `xong ${hhmm(st.end)} · mất ${dur(since(st.start, st.end))}`;
+    else if (st.status === "running") info = `đang chạy ${dur(since(st.start, run.now))}${st.typical ? ` · lần trước mất ${dur(st.typical)}` : ""}`;
+    else if (st.status === "pending") info = `chưa chạy${st.typical ? ` · lần trước mất ${dur(st.typical)}` : ""}`;
+    else if (st.status === "error") info = `lỗi${st.end ? ` lúc ${hhmm(st.end)}` : ""}: ${esc(st.error ?? "")}`;
+    else info = "không chạy (quy trình đã dừng)";
+    return `<li class="run-step ${st.status}"><span class="run-ico">${RUN_ICON[st.status] ?? ""}</span>
+      <div><div class="run-name">${esc(st.name)}</div><div class="run-info">${info}</div>
+      ${st.detail && (st.status === "running" || st.status === "error") ? `<div class="run-detail">${esc(st.detail)}</div>` : ""}</div></li>`;
+  }).join("");
+  box.innerHTML = `<div class="run-head">${head}</div><ol class="run-steps">${rows}</ol>
+    <p class="run-foot muted">Quy trình tự chạy lúc 08:30 mỗi ngày (máy cần bật). Log đầy đủ: data/daily.log.</p>`;
+}
 
 async function pollStatus() {
+  clearTimeout(statusTimer);
   let s;
-  try { s = await api("/api/status"); } catch { setTimeout(pollStatus, 10000); return; }
-  const last = s.lastRun ? fmtDateTime(s.lastRun.finished_at) : null;
-  $("#progress").hidden = !s.running;
-  $("#refresh").disabled = s.running;
-  if (s.running) {
-    const step = s.daily.step;
-    let pct = 0, txt = `Đang cập nhật ${STEP_LABEL[step] ?? ""}…`;
-    if (step === "charts" || (!step && s.total)) { pct = s.done / Math.max(s.total, 1); txt = `Đang lấy bảng xếp hạng ${s.done}/${s.total}…`; }
-    else if (step === "publishers") { pct = s.publishers.done / Math.max(s.publishers.total, 1); txt = `Đang lấy nhà phát hành ${s.publishers.done}/${s.publishers.total}…`; }
-    else if (step) pct = 1;
-    $("#progress-bar").style.width = `${Math.round(pct * 100)}%`;
-    $("#status-text").textContent = txt;
+  try { s = await api("/api/status"); } catch { statusTimer = setTimeout(pollStatus, 10000); return; }
+  const run = STATIC ? null : await api("/api/daily-run").catch(() => null);
+  lastRun = run;
+  const running = s.running || !!run?.running;
+  $("#progress").hidden = !running;
+  $("#refresh").disabled = running;
+  const text = $("#status-text");
+  if (run?.running) {
+    const i = run.steps.findIndex((x) => x.status === "running");
+    const st = run.steps[i];
+    text.textContent = st ? `Đang chạy dữ liệu mới · bước ${i + 1}/${run.steps.length}: ${st.name}${st.detail ? ` (${st.detail})` : ""} · xong khoảng ${hhmm(runEta(run))}`
+      : "Đang chạy dữ liệu mới…";
+    $("#progress-bar").style.width = `${Math.round(runFraction(run) * 100)}%`;
+  } else if (s.running) {
+    // Chỉ lấy lại bảng xếp hạng (không phải cả quy trình)
+    text.textContent = `Đang lấy bảng xếp hạng ${s.done}/${s.total}…`;
+    $("#progress-bar").style.width = `${Math.round((s.done / Math.max(s.total, 1)) * 100)}%`;
   } else {
-    const err = s.lastRun?.failed ? ` · ${s.lastRun.failed} bảng lỗi` : "";
-    $("#status-text").textContent = last ? `Cập nhật: ${last}${err}` : "Chưa có dữ liệu";
+    const last = s.lastRun ? fmtDateTime(s.lastRun.finished_at) : null;
+    const warn = run?.aborted ? " · lần chạy gần nhất bị dừng giữa chừng" : run?.steps?.some((x) => x.status === "error") ? " · có bước lỗi" : "";
+    text.textContent = last ? `Cập nhật: ${last}${warn}` : "Chưa có dữ liệu";
   }
-  if (wasRunning && !s.running) { ovCache = null; platData = null; ngData = null; route(); }
-  wasRunning = s.running;
-  setTimeout(pollStatus, s.running ? 2000 : 30000);
+  text.classList.toggle("run-warn", !running && !!run?.aborted);
+  if (runPanelOpen) renderRunPanel(run);
+  if (wasRunning && !running) { ovCache = null; platData = null; ngData = null; route(); }
+  wasRunning = running;
+  statusTimer = setTimeout(pollStatus, running || runPanelOpen ? 3000 : 30000);
+}
+
+function toggleRunPanel(open = !runPanelOpen) {
+  if (STATIC) return;
+  runPanelOpen = open;
+  $("#run-panel").hidden = !open;
+  if (open) { renderRunPanel(lastRun); pollStatus(); }
 }
 
 // ================= điều hướng =================
@@ -1068,7 +1141,11 @@ async function init() {
   $("#date").addEventListener("change", () => loadChart(true));
   $("#search").addEventListener("input", renderChart);
   $("#movement").addEventListener("change", renderChart);
-  $("#refresh").addEventListener("click", async () => { await post("/api/refresh"); pollStatus(); });
+  $("#refresh").addEventListener("click", async () => { await post("/api/refresh"); toggleRunPanel(true); });
+  $("#status-text").addEventListener("click", () => toggleRunPanel());
+  document.addEventListener("click", (e) => {
+    if (runPanelOpen && !e.target.closest("#run-panel, #status-text, #refresh")) toggleRunPanel(false);
+  });
 
   // Cả hàng trong bảng bấm được (bảng xếp hạng, game tiềm năng, puzzle)
   for (const id of ["#chart-body", "#pt-body", "#pz-body"]) $(id).addEventListener("click", (e) => {

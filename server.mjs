@@ -13,7 +13,7 @@ import {
   listPublishers, publisherDetail, recentNewApps, followFromApp, unfollow, followedPublisherFor, pubStatus, developerApps,
 } from "./lib/publishers.mjs";
 import { getDigest, buildDigest, hasDigest } from "./lib/digest.mjs";
-import { runDaily, dailyStatus } from "./lib/daily.mjs";
+import { runDaily, dailyStatus, readDailyRun, runFromLog } from "./lib/daily.mjs";
 import { listNewGames, runNewGamesFetch, newGamesStatus } from "./lib/newgames.mjs";
 import { platformData } from "./lib/potential.mjs";
 import { chinaRoutes } from "./lib/china/routes.mjs";
@@ -43,6 +43,37 @@ const comboFrom = (q) => ({
   category: q.get("category"), collection: q.get("collection"),
 });
 
+// Quy trình hằng ngày đang chạy ở đâu đó (server này, Task Scheduler hay npm run daily): đọc data/daily-status.json,
+// tiến trình ghi file đã chết mà file vẫn báo đang chạy thì coi là bị dừng giữa chừng.
+function dailyRun() {
+  let run = readDailyRun();
+  const fromLog = runFromLog();
+  // File trạng thái cũ hơn lần chạy gần nhất trong log (lần đó chạy bằng code chưa ghi file): dùng bản dựng từ log
+  if (fromLog && (!run || Date.parse(fromLog.startedAt) > Date.parse(run.startedAt) + 60000)) {
+    if (run?.durations) for (const st of fromLog.steps) st.typical ??= run.durations[st.key] ?? null;
+    run = fromLog;
+  } else if (run && fromLog) {
+    // Lần đầu chạy bằng code ghi file chưa có thời gian các bước: lấy từ log
+    for (const st of run.steps) st.typical ??= fromLog.durations[st.key] ?? null;
+  }
+  if (!run) return null;
+  if (run.running) {
+    let alive = !!run.pid;
+    try { if (run.pid) process.kill(run.pid, 0); } catch (e) { alive = e.code === "EPERM"; }
+    if (!alive) {
+      run.running = false;
+      run.aborted = true;
+      run.finishedAt ??= run.steps.map((st) => st.end ?? st.start).filter(Boolean).sort().at(-1) ?? null;
+      for (const st of run.steps) {
+        if (st.status === "running") Object.assign(st, { status: "error", error: "bị dừng giữa chừng ở bước này" });
+        else if (st.status === "pending") st.status = "skipped";
+      }
+    }
+  }
+  run.now = new Date().toISOString();
+  return run;
+}
+
 const startDaily = () => runDaily((m) => console.log("[daily]", m)).catch((e) => console.error("[daily] lỗi:", e));
 const startNewsFetch = () => runNewsFetch().catch((e) => console.error("[news] lỗi:", e));
 
@@ -56,8 +87,9 @@ const routes = {
     latest: latestDate(), lastRun: lastRun(), dailyTime: DAILY_TIME, digestCountries: DIGEST_COUNTRIES,
     puzzleIds: puzzleIds(), newGamesCountries: NEW_GAMES.countries,
   }),
+  "GET /api/daily-run": () => dailyRun() ?? { steps: [] },
   "GET /api/status": () => ({
-    ...progress, running: dailyStatus.running || progress.running,
+    ...progress, running: dailyStatus.running || progress.running || !!dailyRun()?.running,
     daily: dailyStatus, publishers: { running: pubStatus.running, done: pubStatus.done, total: pubStatus.total },
     lastRun: lastRun(), latest: latestDate(),
   }),
