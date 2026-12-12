@@ -1,0 +1,42 @@
+/* Tab "Xu hướng Mỹ" (public/trends.js). Mọi lớp có tiền tố gt- và chỉ áp dụng trong #view-trends. */
+#view-trends .gt-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+#view-trends .gt-status { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+#view-trends .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#view-trends .gt-small { font-size: 12px; color: var(--muted); font-weight: 400; }
+#view-trends .gt-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+#view-trends .gt-empty { padding: 24px; text-align: center; color: var(--muted); }
+#view-trends .gt-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-bottom: 10px; }
+#view-trends .gt-cat { position: relative; overflow: hidden; text-align: left; font: inherit; font-size: 13px; padding: 6px 10px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+#view-trends .gt-cat > * { position: relative; }
+#view-trends .gt-cat .gt-bar { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+#view-trends .gt-cat.off { opacity: .45; }
+#view-trends .gt-cat.off .gt-bar { background: transparent; }
+#view-trends .gt-only { margin-left: auto; font-size: 11px; color: var(--accent); }
+#view-trends .gt-only:hover { text-decoration: underline; }
+#view-trends .gt-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding: 10px 12px; margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+#view-trends .gt-controls label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+#view-trends .gt-controls label.grow { flex: 1 1 220px; }
+#view-trends .gt-controls select, #view-trends .gt-controls input { font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); }
+#view-trends .gt-presets { display: flex; gap: 6px; }
+#view-trends .gt-list { display: grid; gap: 8px; }
+#view-trends .gt-ev { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+#view-trends .gt-rank { flex: none; width: 28px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+#view-trends .gt-pic { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+#view-trends .gt-evbody { flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 13px; }
+#view-trends .gt-title { font-size: 15px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#view-trends .gt-title a { color: var(--text); }
+#view-trends .gt-badge { font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 5px; line-height: 18px; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+#view-trends .gt-badge.up { background: var(--up-bg); color: var(--up); cursor: default; }
+#view-trends .gt-meta { font-size: 12px; color: var(--muted); }
+#view-trends .gt-meta b { color: var(--text); }
+#view-trends .gt-meta a { color: var(--accent); }
+#view-trends .gt-qs { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+#view-trends .gt-qs a { font-size: 12px; padding: 1px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text); text-decoration: none; }
+#view-trends .gt-qs a:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+#view-trends .gt-news { font-size: 12px; }
+#view-trends .gt-news a { color: var(--text); }
+#view-trends .gt-idea { font-size: 12px; color: var(--muted); }
+#view-trends .gt-more { display: flex; justify-content: center; margin: 16px 0; }
+@media (max-width: 720px) { #view-trends .gt-pic { width: 48px; height: 48px; } }

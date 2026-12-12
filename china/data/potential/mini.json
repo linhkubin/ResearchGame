@@ -1,0 +1,1 @@
+{"date":"2026-12-12","thenDate":"2026-12-05","span":7,"kind":"mini","rules":{"compareDays":7,"releaseDays":90,"freshDays":30,"oldDays":365,"minGain":25,"weights":{"gain":0.3,"level":0.2,"breadth":0.15,"fresh":0.15,"hype":0.2},"upcomingWeights":{"level":0.45,"hype":0.35,"climb":0.2}},"total":0,"items":[],"upcomingTotal":0,"upcoming":[]}
