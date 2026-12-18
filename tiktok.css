@@ -1,0 +1,108 @@
+/* Tab "TikTok" (public/tiktok.js). Mọi lớp có tiền tố tt- và chỉ áp dụng trong #view-tiktok; dùng biến màu chung của trang. */
+#view-tiktok .tt-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+#view-tiktok .tt-status { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 13px; color: var(--muted); }
+#view-tiktok .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#view-tiktok .tt-small { font-size: 12px; color: var(--muted); font-weight: 400; }
+#view-tiktok .tt-empty { padding: 24px; text-align: center; color: var(--muted); }
+#view-tiktok .tt-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+#view-tiktok .tt-h { margin: 18px 0 6px; font-size: 15px; }
+#view-tiktok .tt-h:first-child { margin-top: 4px; }
+#view-tiktok .tt-notice { padding: 9px 12px; margin-bottom: 10px; border-radius: var(--radius); font-size: 13px; border: 1px solid var(--border); background: var(--surface); }
+#view-tiktok .tt-notice.warn { border-color: #e8b54a; background: rgba(232, 181, 74, .14); }
+#view-tiktok .tt-notice.info { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+#view-tiktok .tt-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding: 10px 12px; margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+#view-tiktok .tt-controls label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+#view-tiktok .tt-controls label.grow { flex: 1 1 220px; }
+#view-tiktok .tt-controls select, #view-tiktok .tt-controls input[type="search"] { font: inherit; padding: 5px 8px; border: 1px solid var(--border);
+  border-radius: 7px; background: var(--surface-2); color: var(--text); min-width: 130px; }
+#view-tiktok .tt-controls .check span { display: flex; gap: 6px; align-items: center; color: var(--text); font-size: 13px; padding-bottom: 6px; }
+#view-tiktok[data-tt-view="hashtags"] .tt-for-videos, #view-tiktok[data-tt-view="games"] .tt-for-videos,
+#view-tiktok[data-tt-view="accounts"] .tt-for-videos, #view-tiktok[data-tt-view="accounts"] .tt-controls,
+#view-tiktok[data-tt-view="hashtags"] .tt-for-list { display: none; }
+
+/* Lưới video */
+#view-tiktok .tt-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
+#view-tiktok .tt-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); cursor: pointer; }
+#view-tiktok .tt-card:hover { border-color: var(--accent); }
+#view-tiktok .tt-thumb { position: relative; aspect-ratio: 3 / 4; background: linear-gradient(160deg, #25262b, #3a3c44); }
+#view-tiktok .tt-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#view-tiktok .tt-thumb::after { content: "▶"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 28px; color: rgba(255, 255, 255, .85);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .6); opacity: 0; transition: opacity .15s; }
+#view-tiktok .tt-card:hover .tt-thumb::after { opacity: 1; }
+#view-tiktok .tt-views, #view-tiktok .tt-dur { position: absolute; bottom: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; font-weight: 600; }
+#view-tiktok .tt-views { left: 6px; }
+#view-tiktok .tt-dur { right: 6px; font-weight: 400; }
+#view-tiktok .tt-flags { position: absolute; top: 6px; left: 6px; right: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+#view-tiktok .tt-body { display: grid; gap: 4px; padding: 8px 9px 10px; font-size: 13px; }
+#view-tiktok .tt-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; min-height: 2.7em; word-break: break-word; }
+#view-tiktok .tt-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-tiktok .tt-meta a { color: inherit; }
+#view-tiktok .tt-up { color: var(--up); }
+#view-tiktok .tt-more { display: flex; justify-content: center; margin: 16px 0; }
+#view-tiktok .tt-badge { display: inline-block; padding: 0 6px; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 18px; background: var(--surface-2); color: var(--text); }
+#view-tiktok .tt-thumb .tt-badge { background: rgba(0, 0, 0, .62); color: #fff; }
+#view-tiktok .tt-badge.up { background: var(--up-bg); color: var(--up); }
+#view-tiktok .tt-badge.down { background: var(--down-bg); color: var(--down); }
+#view-tiktok .tt-badge.new { background: var(--new-bg); color: var(--new); }
+#view-tiktok .tt-thumb .tt-badge.pz { background: #7048e8; }
+#view-tiktok .tt-thumb .tt-badge.ad { background: #e8590c; }
+
+/* Bảng hashtag */
+#view-tiktok .tt-table-wrap { overflow-x: auto; }
+#view-tiktok .tt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#view-tiktok .tt-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+#view-tiktok .tt-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+#view-tiktok .tt-table .num { text-align: right; white-space: nowrap; }
+#view-tiktok .tt-table a { color: var(--text); }
+#view-tiktok .tt-rank { font-weight: 700; font-variant-numeric: tabular-nums; }
+#view-tiktok .tt-curve { width: 130px; color: var(--accent); }
+#view-tiktok .tt-creators { font-size: 12px; max-width: 280px; }
+#view-tiktok .tt-creators a { color: var(--muted); margin-right: 6px; }
+#view-tiktok .tt-topvid { cursor: pointer; max-width: 360px; }
+#view-tiktok .tt-topvid:hover { color: var(--accent); }
+#view-tiktok .tt-spark { width: 100%; height: 46px; display: block; color: var(--accent); }
+#view-tiktok .tt-curve .tt-spark { height: 30px; }
+
+/* Game đang nổi, tài khoản game */
+#view-tiktok .tt-games { display: flex; flex-wrap: wrap; gap: 4px; }
+#view-tiktok a.tt-game { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 6px; text-decoration: none;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-tiktok a.tt-game:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+#view-tiktok .tt-gctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 10px; font-size: 13px; }
+#view-tiktok .tt-gctl select { font: inherit; padding: 4px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); }
+#view-tiktok .tt-chk { display: flex; gap: 6px; align-items: center; }
+#view-tiktok .tt-gname { display: flex; gap: 10px; align-items: center; min-width: 220px; }
+#view-tiktok .tt-gname img, #view-tiktok .tt-noicon { width: 40px; height: 40px; border-radius: 9px; flex: none; object-fit: cover; background: var(--surface-2); display: grid; place-items: center; }
+#view-tiktok .tt-gname img.round { border-radius: 50%; }
+#view-tiktok .tt-badge.pz2 { background: #7048e8; color: #fff; margin-left: 4px; }
+#view-tiktok .tt-minis { display: flex; gap: 5px; }
+#view-tiktok .tt-mini { position: relative; width: 46px; height: 62px; border-radius: 6px; overflow: hidden; cursor: pointer; flex: none; background: linear-gradient(160deg, #25262b, #3a3c44); }
+#view-tiktok .tt-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#view-tiktok .tt-mini i { position: absolute; left: 0; right: 0; bottom: 0; font-style: normal; font-size: 10px; color: #fff; background: rgba(0, 0, 0, .6); text-align: center; }
+#view-tiktok .tt-mini:hover { outline: 2px solid var(--accent); }
+#view-tiktok .tt-unnamed { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+
+/* Trình phát + chi tiết */
+#view-tiktok .tt-dialog { width: min(980px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
+#view-tiktok .tt-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+#view-tiktok .tt-dhead { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+#view-tiktok .tt-dhead > div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-tiktok .tt-dhead a.btn { text-decoration: none; }
+#view-tiktok .tt-dbody { display: flex; gap: 16px; padding: 14px 16px 18px; align-items: flex-start; }
+#view-tiktok .tt-frame { flex: none; height: min(72vh, 680px); aspect-ratio: 9 / 16; border: 0; border-radius: 10px; background: #000; }
+#view-tiktok .tt-info { flex: 1; min-width: 0; display: grid; gap: 10px; font-size: 13px; }
+#view-tiktok .tt-kv { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+#view-tiktok .tt-kv div { display: grid; font-size: 12px; color: var(--muted); }
+#view-tiktok .tt-kv b { font-size: 15px; color: var(--text); }
+#view-tiktok .tt-dtext { margin: 0; white-space: pre-wrap; word-break: break-word; }
+#view-tiktok .tt-tags { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
+#view-tiktok .tt-tags a { color: var(--accent); text-decoration: none; }
+#view-tiktok .tt-tags a:hover { text-decoration: underline; }
+
+@media (max-width: 720px) {
+  #view-tiktok .tt-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  #view-tiktok .tt-dbody { flex-direction: column; align-items: center; }
+  #view-tiktok .tt-frame { height: min(62vh, 560px); }
+}

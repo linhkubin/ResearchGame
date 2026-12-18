@@ -1,0 +1,1 @@
+{"running":false,"static":true,"lastRun":{"id":26,"started_at":"2026-12-18T01:50:13.135Z","finished_at":"2026-12-18T01:59:04.492Z","ok":35,"failed":2,"errors":"[{\"what\":\"tin GameLook\",\"error\":\"fetch failed\"},{\"what\":\"tin 游戏茶馆\",\"error\":\"fetch failed\"}]"}}
