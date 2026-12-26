@@ -1,0 +1,36 @@
+/* Tab "Studio" (public/studio.js). Mọi lớp có tiền tố sd- và chỉ áp dụng trong #view-studio; dùng biến màu chung của trang. */
+#view-studio .sd-head { margin-bottom: 10px; }
+#view-studio .sd-tabs { flex-wrap: wrap; }
+#view-studio .sd-small { font-size: 12px; color: var(--muted); font-weight: 400; }
+#view-studio .sd-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-bottom: 12px; }
+#view-studio .sd-ctl > .sd-small { padding-bottom: 7px; }
+#view-studio .sd-ctl label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+#view-studio .sd-ctl label.grow { flex: 1 1 220px; }
+#view-studio .sd-ctl select, #view-studio .sd-ctl input[type="search"], #view-studio .sd-ctl input[type="url"] { font: inherit; font-size: 14px; padding: 6px 8px;
+  border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text); min-width: 130px; max-width: 100%; }
+#view-studio .sd-chk span { display: flex; gap: 6px; align-items: center; color: var(--text); font-size: 13px; padding-bottom: 6px; }
+#view-studio .sd-table td { vertical-align: middle; }
+#view-studio .sd-table tbody tr { cursor: default; }
+#view-studio .sd-table tbody tr[data-href], #view-studio .sd-table tbody tr[data-kind^="p:"] { cursor: pointer; }
+#view-studio .sd-table th { position: static; white-space: nowrap; }
+#view-studio .sd-table .game .meta { white-space: normal; }
+#view-studio .sd-table th, #view-studio .sd-table td { padding-left: 10px; padding-right: 10px; }
+#view-studio .sd-table .tag, #view-studio .sd-table .badge { white-space: nowrap; }
+#view-studio .sd-table .badge { font-size: 11px; padding: 1px 6px; }
+#view-studio .sd-table td.num a { color: var(--text); }
+#view-studio .sd-studio { color: var(--text); font-weight: 600; text-decoration: none; }
+#view-studio .sd-studio:hover { text-decoration: underline; }
+#view-studio .sd-rank { font-variant-numeric: tabular-nums; }
+#view-studio .sd-gone { opacity: .55; }
+#view-studio .sd-table .btn { white-space: nowrap; }
+#view-studio .sd-more { display: flex; justify-content: center; margin: 4px 0 18px; }
+#view-studio .sd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#view-studio .sd-chip { display: inline-flex; gap: 6px; align-items: center; max-width: 230px; padding: 3px 9px 3px 3px; border: 1px solid var(--border); border-radius: 9px;
+  color: var(--text); text-decoration: none; font-size: 12.5px; background: var(--surface); }
+#view-studio .sd-chip:hover { border-color: var(--accent); }
+#view-studio .sd-chip .icon { width: 24px; height: 24px; border-radius: 6px; font-size: 11px; }
+#view-studio .sd-chip span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-studio .sd-themes { display: flex; flex-wrap: wrap; gap: 6px; }
+#view-studio .sd-theme { font: inherit; font-size: 13px; padding: 5px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--muted); cursor: pointer; }
+#view-studio .sd-theme b { color: var(--text); }
+#view-studio .sd-theme:hover { border-color: var(--accent); }
