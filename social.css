@@ -1,0 +1,84 @@
+/* Hai tab "Instagram" và "X" (public/social.js). Lớp tiền tố so-, chỉ áp dụng trong .social; dùng biến màu chung của trang. */
+.social .so-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.social .so-status { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.social .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.social .so-small { font-size: 12px; color: var(--muted); }
+.social .so-small a { color: inherit; }
+.social .so-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.social .so-empty { padding: 24px; text-align: center; color: var(--muted); }
+.social .so-up { color: var(--up); }
+.social .so-notice { padding: 9px 12px; margin-bottom: 10px; border-radius: var(--radius); font-size: 13px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.social .so-notice.warn { border-color: #e8b54a; background: rgba(232, 181, 74, .14); }
+.social [hidden] { display: none !important; }
+
+.social .so-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.social .so-controls label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.social .so-controls label.grow { flex: 1 1 200px; }
+.social .so-controls select, .social input[type="search"] { font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); min-width: 120px; }
+.social .so-controls .check span { display: flex; gap: 6px; align-items: center; color: var(--text); font-size: 13px; padding-bottom: 6px; }
+
+.social .so-sort { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.social .so-by { font: inherit; font-size: 13px; padding: 4px 11px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
+.social .so-by:hover:not(:disabled) { border-color: var(--accent); }
+.social .so-by.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.social .so-by:disabled { opacity: .45; cursor: not-allowed; }
+
+.social .so-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); align-items: start; }
+.social .so-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); cursor: pointer; }
+.social .so-card:hover, .social .so-row:hover { border-color: var(--accent); }
+.social .so-thumb { position: relative; aspect-ratio: 1; background: var(--surface-2); }
+.social .so-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.social .so-thumb.video::after { content: "▶"; position: absolute; right: 8px; bottom: 6px; color: #fff; text-shadow: 0 1px 5px rgba(0, 0, 0, .8); }
+.social .so-body { display: grid; gap: 5px; padding: 9px 10px 11px; font-size: 13px; }
+.social .so-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-line; }
+.social .so-text.long { -webkit-line-clamp: 9; }
+.social .so-games, .social .so-tags { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.social .so-game { font: inherit; font-size: 12px; font-weight: 600; padding: 1px 7px; border: 0; border-radius: 6px; text-decoration: none; cursor: pointer; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.social .so-game:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.social .so-more { display: flex; justify-content: center; margin: 16px 0; }
+
+.social .so-list { display: grid; gap: 8px; }
+.social .so-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.social .so-rank { width: 24px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.social .so-icon { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex: none; background: var(--surface-2); }
+.social .so-info { flex: 1 1 260px; min-width: 0; display: grid; gap: 3px; }
+.social .so-nums { display: grid; gap: 1px; font-size: 12px; color: var(--muted); min-width: 110px; }
+.social .so-nums b { font-size: 14px; color: var(--text); }
+.social .so-minis { display: flex; gap: 5px; min-width: 0; overflow-x: auto; }
+.social .so-mini { position: relative; width: 58px; height: 72px; flex: none; border-radius: 6px; overflow: hidden; background: var(--surface-2); cursor: pointer; }
+.social .so-mini:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.social .so-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.social .so-mini em { display: block; padding: 3px; font-style: normal; font-size: 9px; line-height: 1.2; overflow-wrap: anywhere; }
+.social .so-mini i { position: absolute; left: 0; right: 0; bottom: 0; font-style: normal; font-size: 10px; text-align: center; color: #fff; background: rgba(0, 0, 0, .6); }
+.social .so-kinds { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.social .so-kind { display: grid; gap: 8px; align-content: start; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.social .so-kind h3 { margin: 0; font-size: 15px; }
+.social .so-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.social .so-search input { flex: 1 1 240px; max-width: 560px; }
+.social .so-past { margin-bottom: 10px; }
+
+.social .so-dialog { width: min(920px, calc(100vw - 24px)); padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
+.social .so-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.social .so-dhead { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.social .so-dhead > div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.social .so-dhead a.btn { text-decoration: none; }
+.social .so-dbody { display: flex; flex-wrap: wrap; gap: 16px; padding: 14px 16px 18px; }
+.social .so-dbody iframe { flex: 1 1 340px; max-width: 480px; height: min(72vh, 680px); border: 0; border-radius: 10px; background: #fff; }
+.social .so-dinfo { flex: 1 1 240px; min-width: 0; display: grid; gap: 8px; align-content: start; font-size: 13px; }
+.social .so-dinfo p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .social .so-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }
+  .social .so-kinds { grid-template-columns: 1fr; }
+  .social .so-info { flex-basis: calc(100% - 120px); }
+}
+
+/* Gán bài cho một game (tab phụ "Chưa rõ game" và hộp xem bài) */
+.social .so-game.maybe { background: none; outline: 1px dashed var(--border); outline-offset: -1px; font-weight: 400; }
+.social .so-game.off { background: var(--surface-2); color: var(--muted); font-weight: 400; }
+.social .so-pick { display: grid; gap: 7px; padding-top: 10px; border-top: 1px solid var(--border); }
+.social .so-pick input { width: 100%; box-sizing: border-box; }
+.social .so-found { display: grid; gap: 4px; max-height: 260px; overflow-y: auto; }
+.social .so-set { font: inherit; font-size: 12px; padding: 4px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-2); color: var(--text); cursor: pointer; text-align: left; }
+.social .so-set:hover { border-color: var(--accent); }
+.social .so-found .so-set { display: flex; gap: 8px; align-items: center; }
+.social .so-found img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; flex: none; }

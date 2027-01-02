@@ -1,0 +1,1 @@
+{"running":false,"static":true,"lastRun":{"id":38,"started_at":"2027-01-02T05:54:47.133Z","finished_at":"2027-01-02T06:05:29.148Z","ok":28,"failed":2,"errors":"[{\"what\":\"wechat mini game\",\"error\":\"Cannot read properties of undefined (reading 'forEach')\"},{\"what\":\"douyin mini game\",\"error\":\"Cannot read properties of undefined (reading 'forEach')\"}]"}}
